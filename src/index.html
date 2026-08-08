@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>📚 Learn Rust · 交互式 Rust 教程</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f0f23;--bg2:#1a1a3e;--bg3:#2d1b4e;--cyan:#00f5d4;--blue:#00bbf9;--purple:#9b5de5;--pink:#f15bb5;--green:#5ce8a0;--yellow:#fee440;--orange:#ff9f1c;--red:#ee5253;--text:#e0e0e0;--muted:#888;--card:rgba(255,255,255,0.05);--border:rgba(255,255,255,0.1);--code-bg:#1e1e2e}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,var(--bg) 0%,var(--bg2) 50%,var(--bg3) 100%);color:var(--text);min-height:100vh;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}
+nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);background:rgba(15,15,35,0.85);border-bottom:1px solid var(--border);padding:0.8rem 1.5rem}
+nav .inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+nav .logo{font-size:1.3rem;font-weight:bold;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+nav .links{display:flex;gap:1rem;flex-wrap:wrap}
+nav .links a{color:var(--text);font-size:0.85rem;cursor:pointer;padding:0.3rem 0.7rem;border-radius:6px;transition:all .2s}
+nav .links a:hover{background:var(--card);color:var(--cyan)}
+.container{display:flex;max-width:1100px;margin:0 auto;min-height:calc(100vh - 60px)}
+.sidebar{width:260px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:1rem 0.5rem;border-right:1px solid var(--border);flex-shrink:0}
+.sidebar h3{font-size:0.8rem;color:var(--muted);margin:0.8rem 0.5rem 0.4rem;text-transform:uppercase;letter-spacing:1px}
+.sidebar a{display:block;padding:0.4rem 0.8rem;color:var(--text);font-size:0.85rem;cursor:pointer;border-radius:6px;transition:all .15s;border-left:2px solid transparent}
+.sidebar a:hover{background:var(--card);color:var(--cyan)}
+.sidebar a.active{background:rgba(0,245,212,0.08);border-left-color:var(--cyan);color:var(--cyan)}
+.content{flex:1;padding:2rem 1.5rem;max-width:100%;overflow-x:hidden}
+.chapter{display:none;animation:fade .3s}
+.chapter.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chapter h1{font-size:1.8rem;color:var(--cyan);margin-bottom:0.5rem}
+.chapter .lead{color:var(--muted);font-size:1rem;margin-bottom:1.5rem;line-height:1.6}
+h2{font-size:1.3rem;color:var(--cyan);margin:1.5rem 0 0.6rem}
+h3{font-size:1.1rem;color:var(--text);margin:1rem 0 0.4rem}
+p{line-height:1.8;margin-bottom:0.8rem;font-size:0.95rem}
+ul,ol{margin:0.5rem 0 0.8rem 1.5rem;line-height:1.8}
+li{margin-bottom:0.3rem;font-size:0.92rem}
+code.inline{background:rgba(0,245,212,0.1);color:var(--cyan);padding:0.1rem 0.4rem;border-radius:4px;font-family:'Fira Code',Consolas,monospace;font-size:0.88em}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.88rem}
+th{background:rgba(0,245,212,0.1);border:1px solid var(--border);padding:0.5rem;color:var(--cyan)}
+td{border:1px solid var(--border);padding:0.5rem}
+tr:nth-child(even){background:rgba(255,255,255,0.02)}
+/* Demo 区域 */
+.demo{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:1.5rem 0;overflow:hidden}
+.demo-header{display:flex;align-items:center;justify-content:space-between;padding:0.8rem 1rem;background:rgba(0,0,0,0.2);border-bottom:1px solid var(--border)}
+.demo-header .title{font-size:0.9rem;color:var(--cyan);font-weight:bold}
+.demo-header .btns{display:flex;gap:0.5rem}
+.btn-run{padding:0.4rem 1.2rem;background:linear-gradient(90deg,var(--cyan),var(--blue));color:var(--bg);border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:0.85rem;transition:transform .1s;min-height:36px}
+.btn-run:hover{transform:scale(1.05)}
+.btn-run:disabled{opacity:0.5;cursor:not-allowed}
+.btn-reset{padding:0.4rem 0.8rem;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-size:0.82rem;min-height:36px}
+.btn-reset:hover{border-color:var(--cyan);color:var(--cyan)}
+.code-editor{width:100%;min-height:200px;background:var(--code-bg);color:var(--text);border:none;padding:1rem;font-family:'Fira Code','Cascadia Code',Consolas,monospace;font-size:0.85rem;line-height:1.6;resize:vertical;outline:none;tab-size:4;white-space:pre}
+.output-area{background:#0a0a1a;border-top:1px solid var(--border);padding:1rem;font-family:'Fira Code',Consolas,monospace;font-size:0.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-all;color:var(--green);min-height:60px;max-height:400px;overflow-y:auto}
+.output-area.error{color:var(--red)}
+.output-area.loading{color:var(--yellow)}
+.output-area.loading::after{content:' 编译中...';animation:dot 1.5s infinite}
+@keyframes dot{0%,100%{opacity:1}50%{opacity:0.3}}
+/* 执行流程说明 */
+.flow{background:rgba(155,93,229,0.05);border:1px solid rgba(155,93,229,0.2);border-radius:10px;padding:1rem 1.2rem;margin-top:1rem}
+.flow h4{color:var(--purple);font-size:0.9rem;margin-bottom:0.5rem}
+.flow ol{margin-left:1.2rem}
+.flow ol li{color:var(--text);font-size:0.88rem;margin-bottom:0.4rem;line-height:1.6}
+.flow ol li code{background:rgba(0,245,212,0.1);color:var(--cyan);padding:0.1rem 0.3rem;border-radius:3px;font-size:0.85em}
+/* 语法高亮提示 */
+.tip{background:rgba(0,245,212,0.06);border-left:3px solid var(--cyan);padding:0.6rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0;font-size:0.88rem}
+.warn{background:rgba(238,82,83,0.06);border-left:3px solid var(--red);padding:0.6rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0;font-size:0.88rem}
+footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:0.8rem;border-top:1px solid var(--border)}
+/* 移动端 */
+.hamburger{display:none;cursor:pointer;font-size:1.4rem;color:var(--text);background:none;border:none}
+@media(max-width:768px){
+  nav .inner{flex-direction:column;gap:0.5rem}
+  nav .links{flex-wrap:wrap;justify-content:center}
+  .sidebar{display:none;position:fixed;top:60px;left:0;right:0;z-index:99;background:var(--bg);height:auto;max-height:60vh;overflow-y:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar.open{display:block}
+  .hamburger{display:block}
+  .content{padding:1rem 0.8rem}
+  .chapter h1{font-size:1.4rem}
+  .code-editor{font-size:0.78rem;min-height:150px}
+  .demo-header{flex-direction:column;gap:0.5rem;align-items:flex-start}
+  .demo-header .btns{width:100%}
+  .btn-run{flex:1}
+}
+</style>
+</head>
+<body>
+<nav>
+<div class="inner">
+<span class="logo">📚 Learn Rust</span>
+<div class="links">
+<a onclick="scrollToCh(0)">简介</a>
+<a onclick="scrollToCh(1)">基础</a>
+<a onclick="scrollToCh(4)">进阶</a>
+<a onclick="scrollToCh(7)">实战</a>
+</div>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+</div>
+</nav>
+
+<div class="container">
+<div class="sidebar" id="sidebar">
+<h3>入门</h3>
+<a onclick="go(0)" data-ch="0">01. Rust 简介</a>
+<a onclick="go(1)" data-ch="1">02. 变量与类型</a>
+<a onclick="go(2)" data-ch="2">03. 控制流</a>
+<a onclick="go(3)" data-ch="3">04. 函数</a>
+<h3>核心</h3>
+<a onclick="go(4)" data-ch="4">05. 所有权</a>
+<a onclick="go(5)" data-ch="5">06. 引用与借用</a>
+<a onclick="go(6)" data-ch="6">07. 结构体与枚举</a>
+<a onclick="go(7)" data-ch="7">08. 模式匹配</a>
+<h3>进阶</h3>
+<a onclick="go(8)" data-ch="8">09. 集合与迭代器</a>
+<a onclick="go(9)" data-ch="9">10. 错误处理</a>
+<a onclick="go(10)" data-ch="10">11. 泛型与 Trait</a>
+<a onclick="go(11)" data-ch="11">12. 闭包</a>
+</div>
+
+<div class="content" id="content">
+<!-- 章节由 JS 动态生成 -->
+</div>
+</div>
+
+<footer>Powered by Rust · rustc 编译引擎 · learn-rust.heronwang.cn</footer>
+
+<script>
+// ── 工具函数 ──────────────────────────────
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+// ── 路由 ──────────────────────────────────
+let currentCh=0;
+function go(idx){
+  currentCh=idx;
+  document.querySelectorAll('.chapter').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  const ch=document.getElementById('ch-'+idx);
+  if(ch)ch.classList.add('active');
+  const sa=document.querySelector('.sidebar a[data-ch="'+idx+'"]');
+  if(sa)sa.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+  document.title=CHAPTERS[idx].title+' · Learn Rust';
+}
+function scrollToCh(idx){go(idx);}
+
+// ── Demo 运行 ──────────────────────────────
+async function runDemo(demoId){
+  const editor=document.getElementById('code-'+demoId);
+  const output=document.getElementById('output-'+demoId);
+  if(!editor||!output)return;
+  const code=editor.value;
+  output.className='output-area loading';
+  output.textContent='⏳ 编译中';
+  const btn=document.getElementById('btn-'+demoId);
+  if(btn)btn.disabled=true;
+  try{
+    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const data=await r.json();
+    output.className='output-area'+(data.success?'':' error');
+    output.textContent=data.output||data.error||'(无输出)';
+  }catch(e){
+    output.className='output-area error';
+    output.textContent='❌ 请求失败: '+e.message;
+  }finally{
+    if(btn)btn.disabled=false;
+  }
+}
+function resetDemo(demoId,originalCode){
+  const editor=document.getElementById('code-'+demoId);
+  const output=document.getElementById('output-'+demoId);
+  if(editor)editor.value=originalCode;
+  if(output){output.className='output-area';output.textContent='点击「运行」查看结果...';}
+}
+
+// ── 创建 Demo HTML ────────────────────────
+function demo(id,title,code,flow){
+  const flowHtml=flow?`<div class="flow"><h4>🔍 执行流程详解</h4><ol>${flow.map(f=>'<li>'+f+'</li>').join('')}</ol></div>`:'';
+  return `<div class="demo">
+    <div class="demo-header">
+      <span class="title">🧪 ${esc(title)}</span>
+      <div class="btns">
+        <button class="btn-reset" onclick="resetDemo(${id},CODES[${id}])">↺ 重置</button>
+        <button class="btn-run" id="btn-${id}" onclick="runDemo(${id})">▶ 运行</button>
+      </div>
+    </div>
+    <textarea class="code-editor" id="code-${id}" spellcheck="false">${esc(code)}</textarea>
+    <div class="output-area" id="output-${id}">点击「运行」查看结果...</div>
+    ${flowHtml}
+  </div>`;
+}
+
+// ── 存储原始代码 ──────────────────────────
+const CODES=[];
+
+// ── 章节内容 ──────────────────────────────
+const CHAPTERS=[
+// ═══ 01. Rust 简介 ═══
+{title:'01. Rust 简介',html:`
+<h1>01. Rust 简介</h1>
+<p class="lead">Rust 是一门注重<strong>安全、并发、高性能</strong>的系统编程语言。它通过所有权机制在编译期消除内存错误，无需垃圾回收（GC）。</p>
+
+<h2>为什么选择 Rust？</h2>
+<ul>
+<li><strong>内存安全</strong>：编译期检查所有权和借用规则，杜绝空指针、悬垂引用、数据竞争</li>
+<li><strong>零成本抽象</strong>：高级语法不带来运行时开销</li>
+<li><strong>无 GC</strong>：通过所有权自动管理内存，确定性回收</li>
+<li><strong> fearless concurrency</strong>：编译器保证线程安全</li>
+<li><strong>强大的工具链</strong>：cargo 包管理 + rustfmt 格式化 + clippy 检查</li>
+</ul>
+
+<h2>Hello World</h2>
+<p>每个 Rust 程序都从 <code class="inline">fn main()</code> 开始。<code class="inline">println!</code> 是宏（注意感叹号），不是函数。</p>
+${(()=>{const id=0;CODES[id]=`fn main() {
+    println!("Hello, World!");
+    println!("你好，Rust！");
+}`;return demo(id,'Hello World',CODES[id],[
+  '<code>fn main()</code> 是程序入口点，Rust 程序从这里开始执行',
+  '<code>println!</code> 是宏（macro），不是函数。感叹号 <code>!</code> 区分宏和函数调用',
+  '<code>"Hello, World!"</code> 是字符串字面量，类型为 <code>&str</code>',
+  '宏在编译时展开为对标准库 <code>std::io</code> 的调用，最终输出到 stdout',
+  '每条语句以分号 <code>;</code> 结尾，表示一个表达式语句'
+]);})()}
+
+<div class="tip">💡 <strong>宏 vs 函数</strong>：<code>println!</code> 是宏，因为它的参数数量和类型不固定（类似 C 的 printf 但类型安全）。宏在编译时展开，没有运行时开销。</div>
+`}},
+
+// ═══ 02. 变量与类型 ═══
+{title:'02. 变量与类型',html:`
+<h1>02. 变量与类型</h1>
+<p class="lead">Rust 默认变量不可变（immutable），用 <code class="inline">let</code> 声明。需要可变时加 <code class="inline">mut</code> 关键字。</p>
+
+<h2>不可变 vs 可变</h2>
+${(()=>{const id=1;CODES[id]=`fn main() {
+    let x = 5;       // 不可变
+    println!("x = {}", x);
+    
+    let mut y = 10;  // 可变
+    println!("y = {}", y);
+    y = 20;
+    println!("y = {}", y);
+    
+    // shadowing: 用同名 let 覆盖
+    let x = x + 1;   // 新的 x，不是修改
+    let x = x * 2;   // 再次 shadow
+    println!("x = {}", x);
+}`;return demo(id,'不可变、可变与遮蔽',CODES[id],[
+  '<code>let x = 5</code> 声明不可变变量，后续 <code>x = 6</code> 会编译报错',
+  '<code>let mut y = 10</code> 声明可变变量，<code>y = 20</code> 合法',
+  '<code>let x = x + 1</code> 是 <strong>shadowing（遮蔽）</strong>：用新 <code>let</code> 声明同名变量，旧 x 被遮蔽',
+  'Shadowing 和 <code>mut</code> 不同：shadow 创建了新变量，可以改变类型；<code>mut</code> 是修改同一变量，不能改变类型',
+  '<code>println!("y = {}", y)</code> 中 <code>{}</code> 是占位符，会被后面的参数替换'
+]);})()}
+
+<h2>基本数据类型</h2>
+<table>
+<tr><th>类型</th><th>示例</th><th>说明</th></tr>
+<tr><td>i32, i64</td><td>42</td><td>有符号整数</td></tr>
+<tr><td>u32, u64</td><td>42</td><td>无符号整数</td></tr>
+<tr><td>f32, f64</td><td>3.14</td><td>浮点数（默认 f64）</td></tr>
+<tr><td>bool</td><td>true</td><td>布尔值</td></tr>
+<tr><td>char</td><td>'A'</td><td>Unicode 字符（4字节）</td></tr>
+<tr><td>&str</td><td>"hello"</td><td>字符串切片</td></tr>
+<tr><td>String</td><td>String::from("hi")</td><td>堆分配字符串</td></tr>
+</table>
+
+${(()=>{const id=2;CODES[id]=`fn main() {
+    // 整数
+    let a: i32 = 42;
+    let b: u64 = 100;
+    let c = 3.14_f64;
+    
+    // 布尔和字符
+    let flag: bool = true;
+    let ch: char = '🦀';
+    
+    // 元组
+    let pair: (i32, f64) = (10, 2.5);
+    let (n, f) = pair;
+    
+    // 数组（固定长度）
+    let arr: [i32; 3] = [1, 2, 3];
+    
+    println!("a={}, b={}, c={}", a, b, c);
+    println!("flag={}, ch={}", flag, ch);
+    println!("pair: n={}, f={}", n, f);
+    println!("arr: {:?} len={}", arr, arr.len());
+}`;return demo(id,'基本类型演示',CODES[id],[
+  '<code>let a: i32 = 42</code> 显式标注类型为 <code>i32</code>（32位有符号整数）',
+  '<code>let c = 3.14_f64</code> 用后缀语法指定浮点类型为 <code>f64</code>（64位双精度）',
+  '<code>char</code> 是 4 字节 Unicode 标量值，可以存储 emoji 🦀',
+  '<code>(i32, f64)</code> 是元组类型，<code>let (n, f) = pair</code> 是解构赋值',
+  '<code>[i32; 3]</code> 是长度为 3 的数组类型，<code>arr.len()</code> 返回长度',
+  '<code>{:?}</code> 是 Debug 格式化，用 <code>#[derive(Debug)]</code> 或基本类型自带的 Debug trait'
+]);})()}
+
+<div class="tip">💡 Rust 是<strong>强类型</strong>语言，编译器会在编译时检查所有类型匹配，类型不匹配会直接编译报错。</div>
+`}},
+
+// ═══ 03. 控制流 ═══
+{title:'03. 控制流',html:`
+<h1>03. 控制流</h1>
+<p class="lead">Rust 的控制流包括 <code class="inline">if/else</code>、<code class="inline">loop</code>、<code class="inline">while</code>、<code class="inline">for</code>。注意 <code class="inline">if</code> 是表达式，可以有返回值。</p>
+
+<h2>if 表达式</h2>
+${(()=>{const id=3;CODES[id]=`fn main() {
+    let score = 75;
+    
+    // if-else if-else 链
+    let grade = if score >= 90 {
+        "A"
+    } else if score >= 80 {
+        "B"
+    } else if score >= 60 {
+        "C"
+    } else {
+        "F"
+    };
+    
+    println!("成绩: {} -> 等级: {}", score, grade);
+    
+    // if 作为表达式赋值
+    let n = 5;
+    let result = if n % 2 == 0 { "偶数" } else { "奇数" };
+    println!("{} 是 {}", n, result);
+}`;return demo(id,'if 条件判断',CODES[id],[
+  '<code>if score >= 90 { ... }</code> 条件不需要括号，直接写表达式',
+  '每个分支最后一行不带分号——这是<strong>表达式</strong>，值作为返回值',
+  '<code>"A"</code> 不带分号，表示这是 if 表达式的返回值',
+  '<code>let grade = if ... { "A" } else { "F" }</code>：if 表达式直接赋值给变量',
+  '所有分支的返回类型必须一致（这里都是 <code>&str</code>），否则编译报错'
+]);})()}
+
+<h2>循环</h2>
+${(()=>{const id=4;CODES[id]=`fn main() {
+    // loop: 无限循环，可用 break 返回值
+    let mut count = 0;
+    let result = loop {
+        count += 1;
+        if count == 5 {
+            break count * 2;  // break 带返回值
+        }
+    };
+    println!("loop 结果: {}", result);
+    
+    // while 循环
+    let mut n = 3;
+    while n > 0 {
+        println!("{}!", n);
+        n -= 1;
+    }
+    println!("发射！");
+    
+    // for 遍历范围
+    for i in 1..=5 {
+        println!("第 {} 次", i);
+    }
+    
+    // for 遍历数组
+    let fruits = ["🍎", "🍌", "🍊"];
+    for (idx, fruit) in fruits.iter().enumerate() {
+        println!("{}: {}", idx, fruit);
+    }
+}`;return demo(id,'loop / while / for',CODES[id],[
+  '<code>loop</code> 创建无限循环，<code>break count * 2</code> 带返回值退出循环',
+  '<code>while n > 0</code>：条件为 true 时持续循环，条件不需要括号',
+  '<code>for i in 1..=5</code>：遍历 <strong>范围</strong>，<code>1..=5</code> 包含 5（闭区间）',
+  '<code>1..5</code> 不包含 5（左闭右开），<code>1..=5</code> 包含 5（全闭区间）',
+  '<code>fruits.iter().enumerate()</code> 同时获取索引和值，返回 <code>(usize, &str)</code> 元组',
+  '<code>count += 1</code> 是 <code>count = count + 1</code> 的简写，要求 count 是 <code>mut</code>'
+]);})()}
+
+<div class="warn">⚠️ Rust 没有 C 风格的 <code>for(i=0; i&lt;n; i++)</code>，所有循环都用 <code>for ... in ...</code> 迭代器模式。</div>
+`}},
+
+// ═══ 04. 函数 ═══
+{title:'04. 函数',html:`
+<h1>04. 函数</h1>
+<p class="lead">用 <code class="inline">fn</code> 定义函数。参数需要类型标注，返回类型用 <code class="inline">-></code> 指定。</p>
+
+<h2>函数定义与调用</h2>
+${(()=>{const id=5;CODES[id]=`fn main() {
+    let a = 10;
+    let b = 3;
+    
+    let sum = add(a, b);
+    println!("{} + {} = {}", a, b, sum);
+    
+    print_greeting("Rust");
+    
+    // 表达式作为参数
+    let result = compute(5, |x| x * x);
+    println!("compute 结果: {}", result);
+}
+
+// 带返回值的函数
+fn add(x: i32, y: i32) -> i32 {
+    x + y  // 不加分号 = 表达式返回值
+}
+
+// 无返回值（返回单元类型 ()）
+fn print_greeting(name: &str) {
+    println!("Hello, {}!", name);
+}
+
+// 接收闭包参数
+fn compute(n: i32, f: impl Fn(i32) -> i32) -> i32 {
+    f(n) + f(n + 1)
+}`;return demo(id,'函数基础',CODES[id],[
+  '<code>fn add(x: i32, y: i32) -> i32</code>：参数需要类型标注，<code>-&gt; i32</code> 指定返回类型',
+  '<code>x + y</code> 不带分号——这是<strong>表达式</strong>，作为函数返回值。加分号就变成返回 <code>()</code>',
+  '<code>fn print_greeting(name: &str)</code>：<code>&str</code> 是字符串切片引用，无返回值（隐式返回 <code>()</code>）',
+  '<code>impl Fn(i32) -&gt; i32</code>：参数 f 是一个实现了 <code>Fn</code> trait 的类型（闭包或函数）',
+  '<code>compute(5, |x| x * x)</code>：传入闭包 <code>|x| x * x</code>，计算 <code>f(5) + f(6) = 25 + 36 = 61</code>',
+  '函数定义顺序不重要——<code>add</code> 定义在 <code>main</code> 后面，但 Rust 不关心顺序'
+]);})()}
+
+<div class="tip">💡 <strong>语句 vs 表达式</strong>：语句执行操作无返回值（以分号结尾），表达式求值有返回值（不带分号）。<code>x + y</code> 是表达式，<code>x + y;</code> 是语句（返回 <code>()</code>）。</div>
+`}},
+
+// ═══ 05. 所有权 ═══
+{title:'05. 所有权',html:`
+<h1>05. 所有权 (Ownership)</h1>
+<p class="lead">所有权是 Rust 最核心的特性。它让 Rust 在无 GC 的情况下保证内存安全。理解所有权是掌握 Rust 的关键。</p>
+
+<h2>所有权三规则</h2>
+<ol>
+<li>每个值有且只有一个<strong>所有者</strong></li>
+<li>当所有者离开作用域，值被自动释放</li>
+<li>赋值给另一个变量会<strong>转移</strong>所有权（move）</li>
+</ol>
+
+${(()=>{const id=6;CODES[id]=`fn main() {
+    // String 拥有堆内存
+    let s1 = String::from("hello");
+    let s2 = s1;  // 所有权转移！s1 不再有效
+    
+    // println!("{}", s1);  // ❌ 编译错误：s1 已被 move
+    println!("s2 = {}", s2);
+    
+    // 基本类型：Copy 语义，不转移
+    let n1 = 42;
+    let n2 = n1;  // i32 实现了 Copy trait，复制而非移动
+    println!("n1={}, n2={}", n1, n2);  // 两者都有效
+    
+    // 函数参数也会转移所有权
+    let s3 = String::from("world");
+    takes_ownership(s3);  // s3 的所有权转移到函数内
+    // println!("{}", s3);  // ❌ s3 不再有效
+    
+    let s4 = gives_ownership();  // 函数返回值转移给 s4
+    println!("s4 = {}", s4);
+}
+
+fn takes_ownership(s: String) {
+    println!("获得了: {}", s);
+    // s 离开作用域，String 被自动释放
+}
+
+fn gives_ownership() -> String {
+    String::from("来自函数的礼物")
+}`;return demo(id,'所有权转移',CODES[id],[
+  '<code>String::from("hello")</code> 在堆上分配内存，<code>s1</code> 拥有这块内存',
+  '<code>let s2 = s1</code>：<strong>所有权转移（move）</strong>，s1 失效。Rust 避免了"双重释放"问题',
+  '<code>let n2 = n1</code>：<code>i32</code> 实现了 <code>Copy</code> trait，所以是<strong>复制</strong>而非移动，n1 仍然有效',
+  'Copy 类型：<code>i32, f64, bool, char</code> 等栈上类型默认 Copy；<code>String, Vec</code> 等堆类型不 Copy',
+  '<code>takes_ownership(s3)</code>：s3 的所有权传入函数，函数结束时 String 被释放',
+  '<code>gives_ownership()</code>：函数创建 String 并返回，所有权转移给调用者',
+  '整个过程<strong>无 GC</strong>：编译器在函数结束处自动插入 <code>drop</code> 调用释放内存'
+]);})()}
+
+<div class="warn">⚠️ 尝试取消注释 <code>println!("{}", s1)</code> 会导致编译错误：<code>error[E0382]: borrow of moved value: s1</code>。这正是所有权在编译期保护你的体现。</div>
+`}},
+
+// ═══ 06. 引用与借用 ═══
+{title:'06. 引用与借用',html:`
+<h1>06. 引用与借用</h1>
+<p class="lead">不想转移所有权？用引用。<strong>借用</strong>就是通过引用使用值而不获取所有权。</p>
+
+<h2>不可变引用与可变引用</h2>
+${(()=>{const id=7;CODES[id]=`fn main() {
+    let s = String::from("hello");
+    
+    // 不可变引用（借用）
+    let len = calculate_length(&s);
+    println!("'{}' 的长度是 {}", s, len);
+    
+    // 可变引用
+    let mut s2 = String::from("hi");
+    append_world(&mut s2);
+    println!("s2 = {}", s2);
+    
+    // 多个不可变引用 OK
+    let r1 = &s;
+    let r2 = &s;
+    println!("r1={}, r2={}", r1, r2);
+    
+    // 但可变引用只能有一个
+    let mut s3 = String::from("rust");
+    let r3 = &mut s3;
+    r3.push_str(" is awesome");
+    println!("s3 = {}", r3);
+}
+
+fn calculate_length(s: &String) -> usize {
+    s.len()
+    // s 是引用，不拥有所有权，离开作用域不会释放
+}
+
+fn append_world(s: &mut String) {
+    s.push_str(", world");
+}`;return demo(id,'引用与借用',CODES[id],[
+  '<code>&s</code> 创建<strong>不可变引用</strong>，函数借用 s 但不获取所有权，s 仍然有效',
+  '<code>calculate_length(&s)</code>：参数类型 <code>&String</code>，接收引用而非值',
+  '<code>&mut s2</code> 创建<strong>可变引用</strong>，允许修改借用的值',
+  '可变借用要求原变量是 <code>mut</code>，且同一时间只能有<strong>一个</strong>可变引用',
+  '<code>r1 = &s; r2 = &s</code>：多个不可变引用合法（只读不冲突）',
+  '但不可变引用和可变引用不能同时存在——这是 Rust 的<strong>别名规则</strong>：要么一个写，要么多个读',
+  '<code>s.push_str(", world")</code>：通过可变引用修改原 String 的内容'
+]);})()}
+
+<div class="tip">💡 <strong>借用规则总结</strong>：①任意时刻，要么有<strong>一个</strong>可变引用，要么有<strong>多个</strong>不可变引用 ②引用必须始终有效（无悬垂引用）。</div>
+`}},
+
+// ═══ 07. 结构体与枚举 ═══
+{title:'07. 结构体与枚举',html:`
+<h1>07. 结构体与枚举</h1>
+<p class="lead">结构体（struct）组织数据，枚举（enum）表达可能性。Rust 的枚举远比 C 的枚举强大。</p>
+
+<h2>结构体</h2>
+${(()=>{const id=8;CODES[id]=`#[derive(Debug)]
+struct User {
+    name: String,
+    age: u32,
+    active: bool,
+}
+
+impl User {
+    // 关联函数（类似构造函数）
+    fn new(name: &str, age: u32) -> User {
+        User { name: String::from(name), age, active: true }
+    }
+    
+    // 方法
+    fn birthday(&mut self) {
+        self.age += 1;
+        println!("{} 过生日了！现在 {} 岁", self.name, self.age);
+    }
+}
+
+fn main() {
+    let mut user = User::new("Alice", 25);
+    println!("{:?}", user);
+    
+    user.birthday();
+    println!("用户: {}, 年龄: {}", user.name, user.age);
+}`;return demo(id,'结构体与方法',CODES[id],[
+  '<code>#[derive(Debug)]</code>：自动实现 Debug trait，允许用 <code>{:?}</code> 格式化打印',
+  '<code>struct User { ... }</code>：定义具名结构体，每个字段有名字和类型',
+  '<code>impl User { ... }</code>：为 User 实现方法，方法定义在 impl 块中',
+  '<code>User::new("Alice", 25)</code>：<strong>关联函数</strong>（类似其他语言的静态方法/构造函数），用 <code>::</code> 调用',
+  '<code>fn birthday(&mut self)</code>：方法的第一个参数是 <code>&mut self</code>，表示可变借用自身',
+  '<code>self.age += 1</code>：通过 <code>self</code> 访问自身字段并修改',
+  '<code>String::from(name)</code>：从 <code>&str</code> 创建 <code>String</code>，因为结构体拥有数据'
+]);})()}
+
+<h2>枚举与 Option</h2>
+${(()=>{const id=9;CODES[id]=`#[derive(Debug)]
+enum Message {
+    Quit,                          // 无数据
+    Move { x: i32, y: i32 },      // 结构体数据
+    Write(String),                 // 元组数据
+    ChangeColor(i32, i32, i32),   // 多字段元组
+}
+
+// Option 是标准库的枚举，处理空值
+fn divide(a: f64, b: f64) -> Option<f64> {
+    if b == 0.0 {
+        None
+    } else {
+        Some(a / b)
+    }
+}
+
+fn main() {
+    let msgs = vec![
+        Message::Quit,
+        Message::Move { x: 10, y: 20 },
+        Message::Write(String::from("hello")),
+    ];
+    
+    for msg in &msgs {
+        println!("{:?}", msg);
+    }
+    
+    // Option 使用
+    let result1 = divide(10.0, 2.0);
+    let result2 = divide(10.0, 0.0);
+    
+    match result1 {
+        Some(val) => println!("10 / 2 = {}", val),
+        None => println!("除零错误"),
+    }
+    
+    match result2 {
+        Some(val) => println!("10 / 0 = {}", val),
+        None => println!("10 / 0 = 除零错误"),
+    }
+    
+    // if let 简写
+    if let Some(val) = divide(100.0, 4.0) {
+        println!("100 / 4 = {}", val);
+    }
+}`;return demo(id,'枚举与 Option',CODES[id],[
+  '<code>enum Message</code>：Rust 枚举的每个变体可以携带不同类型的数据，远比 C 枚举强大',
+  '<code>Message::Quit</code>：无数据的变体；<code>Move { x, y }</code>：结构体变体；<code>Write(String)</code>：元组变体',
+  '<code>Option&lt;f64&gt;</code>：Rust 没有 null，用 <code>Option&lt;T&gt;</code> 表示可能有值也可能无值',
+  '<code>Some(val)</code> 表示有值，<code>None</code> 表示无值。类型系统强制你处理两种情况',
+  '<code>match result1 { Some(val) =&gt; ..., None =&gt; ... }</code>：模式匹配，必须处理所有变体',
+  '<code>if let Some(val) = ...</code>：只关心一种情况时的简写语法',
+  '<code>vec![...]</code> 用宏创建 Vec（向量/动态数组），<code>for msg in &msgs</code> 遍历引用'
+]);})()}
+
+<div class="tip">💡 <strong>Option 替代 null</strong>：Rust 没有 null。所有"可能为空"的值都用 <code>Option&lt;T&gt;</code> 包装，编译器强制你处理 None 的情况，消灭了空指针异常。</div>
+`}},
+
+// ═══ 08. 模式匹配 ═══
+{title:'08. 模式匹配',html:`
+<h1>08. 模式匹配 (match)</h1>
+<p class="lead"><code class="inline">match</code> 是 Rust 最强大的控制流之一。对枚举、Option、范围等模式进行匹配，必须穷尽所有可能。</p>
+
+${(()=>{const id=10;CODES[id]=`fn main() {
+    let number = 13;
+    
+    // 匹配数字范围
+    match number {
+        1 => println!("一"),
+        2 | 3 | 5 | 7 | 11 => println!("素数"),
+        13..=19 => println!("青少年数字"),
+        n if n % 2 == 0 => println!("偶数: {}", n),
+        _ => println!("其他: {}", number),
+    }
+    
+    // 解构元组
+    let point = (3, -5);
+    match point {
+        (0, 0) => println!("原点"),
+        (x, 0) => println!("x 轴: x={}", x),
+        (0, y) => println!("y 轴: y={}", y),
+        (x, y) if y < 0 => println!("第三/四象限: ({}, {})", x, y),
+        (x, y) => println!("第一/二象限: ({}, {})", x, y),
+    }
+    
+    // 解构结构体
+    struct Color { r: u8, g: u8, b: u8 }
+    let c = Color { r: 255, g: 0, b: 0 };
+    match c {
+        Color { r: 255, g: 0, b: 0 } => println!("纯红色"),
+        Color { r, g: 0, b: 0 } => println!("红色系 r={}", r),
+        Color { r, g, b } => println!("颜色: ({}, {}, {})", r, g, b),
+    }
+    
+    // while let 循环
+    let mut stack = vec![1, 2, 3];
+    while let Some(top) = stack.pop() {
+        println!("弹出: {}", top);
+    }
+}`;return demo(id,'模式匹配',CODES[id],[
+  '<code>match number { 1 =&gt; ..., 2|3|5 =&gt; ... }</code>：匹配单个值或用 <code>|</code> 匹配多个值',
+  '<code>13..=19</code>：范围匹配，包含 13 和 19',
+  '<code>n if n % 2 == 0</code>：<strong>match guard</strong>，在模式后加条件过滤',
+  '<code>_</code>：通配符，匹配所有剩余情况。match 必须穷尽，<code>_</code> 兜底',
+  '<code>(0, 0)</code>：解构元组，匹配各位置的具体值',
+  '<code>(x, 0)</code>：绑定变量 x，同时匹配 y==0',
+  '<code>Color { r: 255, g: 0, b: 0 }</code>：解构结构体，按字段名匹配',
+  '<code>while let Some(top) = stack.pop()</code>：循环匹配，直到 pop 返回 None'
+]);})()}
+`}},
+
+// ═══ 09. 集合与迭代器 ═══
+{title:'09. 集合与迭代器',html:`
+<h1>09. 集合与迭代器</h1>
+<p class="lead">Vec、HashMap 和迭代器是 Rust 最常用的数据结构。迭代器是惰性的，只有消费时才求值。</p>
+
+${(()=>{const id=11;CODES[id]=`fn main() {
+    // Vec: 动态数组
+    let mut nums: Vec<i32> = vec![1, 2, 3, 4, 5];
+    nums.push(6);
+    nums.retain(|&x| x % 2 == 0);  // 只保留偶数
+    println!("偶数: {:?}", nums);
+    
+    // 迭代器方法链
+    let result: Vec<i32> = (1..=10)
+        .filter(|x| x % 2 == 0)      // 过滤偶数
+        .map(|x| x * x)              // 平方
+        .collect();                   // 收集为 Vec
+    println!("偶数平方: {:?}", result);
+    
+    // sum, max, min
+    let sum: i32 = (1..=100).sum();
+    let max = vec![3, 7, 2, 9, 4].iter().max();
+    println!("1到100的和: {}", sum);
+    println!("最大值: {:?}", max);
+    
+    // HashMap
+    use std::collections::HashMap;
+    let mut scores: HashMap<&str, i32> = HashMap::new();
+    scores.insert("Alice", 95);
+    scores.insert("Bob", 80);
+    scores.insert("Carol", 88);
+    
+    // 遍历
+    for (name, score) in &scores {
+        println!("{}: {}", name, score);
+    }
+    
+    // 获取
+    let alice_score = scores.get("Alice");
+    println!("Alice 的分数: {:?}", alice_score);
+    
+    // entry: 不存在才插入
+    scores.entry("Bob").or_insert(100);
+    scores.entry("Dave").or_insert(70);
+    println!("更新后: {:?}", scores);
+}`;return demo(id,'集合与迭代器',CODES[id],[
+  '<code>vec![1, 2, 3]</code>：宏创建 Vec（堆上的动态数组）',
+  '<code>nums.push(6)</code>：在末尾添加元素，需要 <code>mut</code>',
+  '<code>nums.retain(|&x| x % 2 == 0)</code>：保留满足条件的元素，<code>|&x| ...</code> 是闭包',
+  '<code>(1..=10).filter(...).map(...).collect()</code>：迭代器方法链，<strong>惰性求值</strong>',
+  '<code>filter(|x| x % 2 == 0)</code>：闭包参数 <code>x</code> 是 <code>&i32</code> 引用',
+  '<code>map(|x| x * x)</code>：对每个元素变换',
+  '<code>.collect::&lt;Vec&lt;i32&gt;&gt;()</code>：收集迭代器为 Vec，类型可推断或显式标注',
+  '<code>HashMap::new()</code>：创建哈希表（类似 Python dict）',
+  '<code>scores.entry("Dave").or_insert(70)</code>：检查 key 是否存在，不存在才插入'
+]);})()}
+`}},
+
+// ═══ 10. 错误处理 ═══
+{title:'10. 错误处理',html:`
+<h1>10. 错误处理</h1>
+<p class="lead">Rust 用 <code class="inline">Result&lt;T, E&gt;</code> 处理可恢复错误，用 <code class="inline">panic!</code> 处理不可恢复错误。没有 try/catch。</p>
+
+${(()=>{const id=12;CODES[id]=`use std::fs;
+use std::num::ParseIntError;
+
+// 返回 Result
+fn read_number(path: &str) -> Result<i32, String> {
+    let content = fs::read_to_string(path)
+        .map_err(|e| format!("读文件失败: {}", e))?;
+    let num: i32 = content.trim().parse()
+        .map_err(|e| format!("解析失败: {}", e))?;
+    Ok(num * 2)
+}
+
+// 自定义错误类型
+fn parse_and_double(input: &str) -> Result<i32, ParseIntError> {
+    let n: i32 = input.parse()?;
+    Ok(n * 2)
+}
+
+fn main() {
+    // ? 运算符
+    match parse_and_double("21") {
+        Ok(n) => println!("结果: {}", n),
+        Err(e) => println!("错误: {}", e),
+    }
+    
+    match parse_and_double("abc") {
+        Ok(n) => println!("结果: {}", n),
+        Err(e) => println!("错误: {}", e),
+    }
+    
+    // 读取文件（会失败）
+    match read_number("/nonexistent.txt") {
+        Ok(n) => println!("数字: {}", n),
+        Err(e) => println!("预期错误: {}", e),
+    }
+    
+    // unwrap: 成功返回值，失败 panic
+    let ok: Result<i32, &str> = Ok(42);
+    println!("unwrap: {}", ok.unwrap());
+    
+    // unwrap_or: 失败时用默认值
+    let err: Result<i32, &str> = Err("出错");
+    println!("unwrap_or: {}", err.unwrap_or(0));
+}`;return demo(id,'错误处理',CODES[id],[
+  '<code>Result&lt;T, E&gt;</code>：类似 Option，但错误携带信息。<code>Ok(T)</code> 成功，<code>Err(E)</code> 失败',
+  '<code>?</code> 运算符：如果是 Err 就提前返回错误，如果是 Ok 就解包值。是 match 的语法糖',
+  '<code>fs::read_to_string(path)?</code>：读取文件，失败时 <code>?</code> 自动返回 Err',
+  '<code>.map_err(|e| format!(...))</code>：转换错误类型（因为函数返回 String 错误）',
+  '<code>content.trim().parse()?</code>：trim 去空格，parse 解析为 i32，<code>?</code> 传播解析错误',
+  '<code>unwrap()</code>：成功返回值，失败 <code>panic!</code>。适合快速原型，生产代码慎用',
+  '<code>unwrap_or(0)</code>：失败时返回默认值 0，不会 panic',
+  '整个调用链中没有 try/catch，错误通过返回值传播，编译器强制你处理错误'
+]);})()}
+
+<div class="warn">⚠️ <code>unwrap()</code> 在生产代码中应谨慎使用。如果 Result 是 Err，它会触发 <code>panic!</code> 导致程序崩溃。优先用 <code>?</code> 或 <code>match</code>。</div>
+`}},
+
+// ═══ 11. 泛型与 Trait ═══
+{title:'11. 泛型与 Trait',html:`
+<h1>11. 泛型与 Trait</h1>
+<p class="lead">泛型实现类型参数化，Trait 定义共享行为（类似接口）。Rust 泛型是<strong>静态分发</strong>的，零运行时开销。</p>
+
+${(()=>{const id=13;CODES[id]=`// 定义 Trait
+trait Animal {
+    fn name(&self) -> &str;
+    fn sound(&self) -> String;
+    // 默认方法
+    fn info(&self) {
+        println!("{} 说: {}", self.name(), self.sound());
+    }
+}
+
+// 实现 Trait
+struct Dog { name: String }
+struct Cat { name: String }
+
+impl Animal for Dog {
+    fn name(&self) -> &str { &self.name }
+    fn sound(&self) -> String { "汪汪!".to_string() }
+}
+
+impl Animal for Cat {
+    fn name(&self) -> &str { &self.name }
+    fn sound(&self) -> String { "喵~".to_string() }
+}
+
+// 泛型函数：T 必须实现 Animal trait
+fn make_sound<T: Animal>(animal: &T) {
+    animal.info();
+}
+
+// Trait Object（动态分发）
+fn animal_sounds(animals: &[Box<dyn Animal>]) {
+    for a in animals {
+        println!("  - {}", a.sound());
+    }
+}
+
+fn main() {
+    let dog = Dog { name: String::from("旺财") };
+    let cat = Cat { name: String::from("咪咪") };
+    
+    make_sound(&dog);
+    make_sound(&cat);
+    
+    // 泛型 + Trait Bound
+    let nums = vec![3, 1, 4, 1, 5, 9, 2, 6];
+    let largest = find_largest(&nums);
+    println!("最大值: {}", largest);
+    
+    // Trait Object（动态分发）
+    let animals: Vec<Box<dyn Animal>> = vec![
+        Box::new(Dog { name: String::from("大黄") }),
+        Box::new(Cat { name: String::from("小黑") }),
+    ];
+    println!("动物叫声:");
+    animal_sounds(&animals);
+}
+
+// 泛型函数：PartialOrd 是标准库 Trait（可比较大小）
+fn find_largest<T: PartialOrd>(list: &[T]) -> &T {
+    let mut max = &list[0];
+    for item in &list[1..] {
+        if item > max {
+            max = item;
+        }
+    }
+    max
+}`;return demo(id,'泛型与 Trait',CODES[id],[
+  '<code>trait Animal { fn name(&self) -&gt; &str; ... }</code>：定义 trait，声明方法签名',
+  '<code>fn info(&self) { ... }</code>：<strong>默认方法</strong>，实现 trait 的类型可以直接用或覆盖',
+  '<code>impl Animal for Dog</code>：为 Dog 类型实现 Animal trait',
+  '<code>fn make_sound&lt;T: Animal&gt;(animal: &T)</code>：<strong>泛型 + Trait Bound</strong>，T 必须实现 Animal',
+  '<code>&lt;T: Animal&gt;</code> 是 <code>&lt;T&gt; where T: Animal</code> 的简写，约束 T 的能力',
+  '<strong>静态分发</strong>：泛型在编译时为每个具体类型生成专用代码（单态化），零运行时开销',
+  '<code>Box&lt;dyn Animal&gt;</code>：<strong>Trait Object</strong>，动态分发（虚函数表），有微小开销但更灵活',
+  '<code>find_largest&lt;T: PartialOrd&gt;</code>：T 只需实现 PartialOrd（可比较），就能用于任何可比较类型',
+  '<code>&list[1..]</code>：切片引用，从索引 1 到末尾'
+]);})()}
+`}},
+
+// ═══ 12. 闭包 ═══
+{title:'12. 闭包',html:`
+<h1>12. 闭包</h1>
+<p class="lead">闭包是匿名函数，可以捕获外部变量。Rust 闭包分为三种：<code class="inline">Fn</code>（不可变借用）、<code class="inline">FnMut</code>（可变借用）、<code class="inline">FnOnce</code>（获取所有权）。</p>
+
+${(()=>{const id=14;CODES[id]=`fn main() {
+    // 基本闭包
+    let add = |a: i32, b: i32| a + b;
+    println!("1 + 2 = {}", add(1, 2));
+    
+    // 类型推断
+    let double = |x| x * 2;
+    println!("5 * 2 = {}", double(5));
+    
+    // 捕获外部变量（不可变借用 -> Fn）
+    let name = String::from("Rust");
+    let greet = || println!("Hello, {}!", name);
+    greet();
+    println!("name 仍然有效: {}", name);
+    
+    // 可变捕获（FnMut）
+    let mut counter = 0;
+    let mut increment = || {
+        counter += 1;
+        counter
+    };
+    println!("第一次: {}", increment());
+    println!("第二次: {}", increment());
+    println!("counter = {}", counter);
+    
+    // move 闭包：获取所有权（FnOnce）
+    let data = vec![1, 2, 3];
+    let process = move || {
+        println!("移动了: {:?}", data);
+        data.len()
+    };
+    println!("长度: {}", process());
+    // println!("{:?}", data);  // ❌ data 已被 move
+    
+    // 闭包作为参数（高阶函数）
+    let nums = vec![1, 2, 3, 4, 5];
+    let squared: Vec<i32> = nums.iter().map(|&x| x * x).collect();
+    let evens: Vec<i32> = squared.iter().filter(|&&x| x % 2 == 0).cloned().collect();
+    println!("平方: {:?}", squared);
+    println!("偶数: {:?}", evens);
+    
+    // 返回闭包
+    let multiplier = create_multiplier(3);
+    println!("3 * 5 = {}", multiplier(5));
+}
+
+// 返回闭包需要 move + 'static 或 impl trait
+fn create_multiplier(factor: i32) -> impl Fn(i32) -> i32 {
+    move |x| x * factor
+}`;return demo(id,'闭包',CODES[id],[
+  '<code>|a, b| a + b</code>：闭包语法，<code>|...|</code> 内是参数，后面是表达式体',
+  '<code>let double = |x| x * 2</code>：类型由使用处推断，首次调用确定类型',
+  '<code>let greet = || println!("Hello, {}!", name)</code>：无参数闭包，捕获外部 <code>name</code>',
+  '<strong>Fn trait</strong>：闭包以不可变方式借用捕获变量，可多次调用。greet 是 Fn',
+  '<strong>FnMut trait</strong>：闭包以可变方式借用捕获变量，可多次调用。increment 是 FnMut',
+  '<strong>FnOnce trait</strong>：闭包获取捕获变量的所有权，只能调用一次。<code>move</code> 关键字强制转移',
+  '<code>move ||</code>：强制将捕获变量 move 进闭包，常用于线程和返回闭包',
+  '<code>impl Fn(i32) -&gt; i32</code>：函数返回闭包类型，编译器自动确定具体类型',
+  '<code>.map(|&x| x * x)</code>：<code>|&x|</code> 模式匹配解引用，因为 iter 返回 <code>&i32</code>'
+]);})()}
+
+<div class="tip">💡 <strong>三种闭包 trait 层级</strong>：<code>FnOnce</code>（最少限制，消耗变量）→ <code>FnMut</code>（可变借用）→ <code>Fn</code>（最多限制，只读）。实现了 <code>Fn</code> 的也自动实现了 <code>FnMut</code> 和 <code>FnOnce</code>。</div>
+`}},
+];
+
+// ── 渲染章节 ──────────────────────────────
+function render(){
+  const content=document.getElementById('content');
+  content.innerHTML=CHAPTERS.map((ch,i)=>'<div class="chapter" id="ch-'+i+'">'+ch.html+'</div>').join('');
+}
+
+render();
+go(0);
+</script>
+</body>
+</html>
