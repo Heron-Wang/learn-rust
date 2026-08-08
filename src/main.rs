@@ -32,7 +32,7 @@ fn handle_connection(mut stream: TcpStream) {
     let path = parts[1].split('?').next().unwrap_or("/");
 
     // CORS
-    let cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\n";
+    let cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type";
 
     if method == "OPTIONS" {
         let resp = format!("HTTP/1.1 200 OK\r\n{}\r\nContent-Length: 0\r\n\r\n", cors);
@@ -42,7 +42,10 @@ fn handle_connection(mut stream: TcpStream) {
 
     if method == "GET" && (path == "/" || path == "/index.html") {
         let body = STATIC_HTML.as_bytes();
-        let resp = format!("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n{}\r\nContent-Length: {}\r\n\r\n", cors, body.len());
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            body.len()
+        );
         let _ = stream.write_all(resp.as_bytes());
         let _ = stream.write_all(body);
         return;
@@ -50,7 +53,10 @@ fn handle_connection(mut stream: TcpStream) {
 
     if method == "GET" && path == "/health" {
         let body = b"{\"status\":\"ok\"}";
-        let resp = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n{}\r\nContent-Length: {}\r\n\r\n", cors, body.len());
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            body.len()
+        );
         let _ = stream.write_all(resp.as_bytes());
         let _ = stream.write_all(body);
         return;
