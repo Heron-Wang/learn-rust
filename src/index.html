@@ -48,7 +48,16 @@ tr:nth-child(even){background:rgba(255,255,255,0.02)}
 .btn-run:disabled{opacity:0.5;cursor:not-allowed}
 .btn-reset{padding:0.4rem 0.8rem;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-size:0.82rem;min-height:36px}
 .btn-reset:hover{border-color:var(--cyan);color:var(--cyan)}
-.code-editor{width:100%;min-height:200px;background:var(--code-bg);color:var(--text);border:none;padding:1rem;font-family:'Fira Code','Cascadia Code',Consolas,monospace;font-size:0.85rem;line-height:1.6;resize:vertical;outline:none;tab-size:4;white-space:pre}
+.code-editor{width:100%;min-height:120px;background:var(--code-bg);color:var(--text);border:none;padding:1rem;font-family:'Fira Code','Cascadia Code',Consolas,monospace;font-size:0.85rem;line-height:1.6;resize:vertical;outline:none;tab-size:4;white-space:pre;overflow-y:auto;max-height:600px;transition:max-height .3s}
+.code-editor.auto-height{height:auto;max-height:none;overflow-y:hidden}
+.code-editor.scroll-mode{height:300px;max-height:300px;overflow-y:auto}
+.btn-height{padding:0.4rem 0.8rem;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-size:0.78rem;min-height:36px;transition:all .15s}
+.btn-height:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-height.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,245,212,0.05)}
+.btn-answer{padding:0.4rem 1rem;background:rgba(155,93,229,0.15);border:1px solid var(--purple);color:var(--purple);border-radius:6px;cursor:pointer;font-size:0.82rem;min-height:36px;transition:all .15s}
+.btn-answer:hover{background:rgba(155,93,229,0.25)}
+.btn-answer.shown{background:rgba(155,93,229,0.3);color:#fff}
+.code-label{font-size:0.72rem;color:var(--muted);padding:0.3rem 0.8rem;background:rgba(0,0,0,0.15);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem}
 .output-area{background:#0a0a1a;border-top:1px solid var(--border);padding:1rem;font-family:'Fira Code',Consolas,monospace;font-size:0.82rem;line-height:1.6;white-space:pre-wrap;word-break:break-all;color:var(--green);min-height:60px;max-height:400px;overflow-y:auto}
 .output-area.error{color:var(--red)}
 .output-area.loading{color:var(--yellow)}
@@ -219,15 +228,101 @@ function demo(id,title,code,flow){
     <div class="demo-header">
       <span class="title">🧪 ${esc(title)}</span>
       <div class="btns">
+        <button class="btn-height" id="btn-height-${id}" onclick="toggleHeight(${id})">📏 自动高度</button>
         <button class="btn-reset" onclick="resetDemo(${id},CODES[${id}])">↺ 重置</button>
         <button class="btn-run" id="btn-${id}" onclick="runDemo(${id})">▶ 运行</button>
       </div>
     </div>
-    <textarea class="code-editor" id="code-${id}" spellcheck="false">${esc(code)}</textarea>
+    <textarea class="code-editor auto-height" id="code-${id}" spellcheck="false" oninput="autoResize(${id})">${esc(code)}</textarea>
     <div class="output-area" id="output-${id}">点击「运行」查看结果...</div>
     ${flowHtml}
   </div>`;
 }
+
+function toggleHeight(id){
+  const editor=document.getElementById('code-'+id);
+  const btn=document.getElementById('btn-height-'+id);
+  if(!editor||!btn)return;
+  if(editor.classList.contains('auto-height')){
+    editor.classList.remove('auto-height');
+    editor.classList.add('scroll-mode');
+    btn.textContent='📏 滚动模式';
+    btn.classList.add('active');
+  }else{
+    editor.classList.remove('scroll-mode');
+    editor.classList.add('auto-height');
+    btn.textContent='📏 自动高度';
+    btn.classList.remove('active');
+    autoResize(id);
+  }
+}
+
+function autoResize(id){
+  const editor=document.getElementById('code-'+id);
+  if(!editor||!editor.classList.contains('auto-height'))return;
+  editor.style.height='auto';
+  editor.style.height=editor.scrollHeight+'px';
+}
+
+function algoDemo(id,title,skeleton,answer,flow){
+  const flowHtml=flow?`<div class="flow" id="flow-${id}" style="display:none"><h4>🔍 参考答案解析</h4><ol>${flow.map(f=>'<li>'+f+'</li>').join('')}</ol></div>`:'';
+  return `<div class="demo">
+    <div class="demo-header">
+      <span class="title">🧪 ${esc(title)}</span>
+      <div class="btns">
+        <button class="btn-height" id="btn-height-${id}" onclick="toggleHeight(${id})">📏 自动高度</button>
+        <button class="btn-reset" onclick="resetAlgo(${id})">↺ 重置</button>
+        <button class="btn-answer" id="btn-answer-${id}" onclick="toggleAnswer(${id})">📝 显示参考答案</button>
+        <button class="btn-run" id="btn-${id}" onclick="runDemo(${id})">▶ 运行</button>
+      </div>
+    </div>
+    <div class="code-label" id="label-${id}">✏️ 你的实现</div>
+    <textarea class="code-editor auto-height" id="code-${id}" spellcheck="false" oninput="autoResize(${id})">${esc(skeleton)}</textarea>
+    <div class="output-area" id="output-${id}">完成函数实现后点击「运行」测试。完成后可点击「显示参考答案」对比。</div>
+    ${flowHtml}
+  </div>`;
+}
+
+function toggleAnswer(id){
+  const editor=document.getElementById('code-'+id);
+  const btn=document.getElementById('btn-answer-'+id);
+  const label=document.getElementById('label-'+id);
+  const flow=document.getElementById('flow-'+id);
+  if(!editor||!btn)return;
+  if(btn.classList.contains('shown')){
+    editor.value=ALGO_USER_CODES[id]||ALGO_SKELETONS[id];
+    btn.classList.remove('shown');
+    btn.textContent='📝 显示参考答案';
+    if(label)label.innerHTML='✏️ 你的实现';
+    if(flow)flow.style.display='none';
+  }else{
+    ALGO_USER_CODES[id]=editor.value;
+    editor.value=ALGO_ANSWERS[id];
+    btn.classList.add('shown');
+    btn.textContent='↩️ 返回我的实现';
+    if(label)label.innerHTML='📝 参考答案';
+    if(flow)flow.style.display='block';
+  }
+  autoResize(id);
+}
+
+function resetAlgo(id){
+  const editor=document.getElementById('code-'+id);
+  const output=document.getElementById('output-'+id);
+  const btn=document.getElementById('btn-answer-'+id);
+  const label=document.getElementById('label-'+id);
+  const flow=document.getElementById('flow-'+id);
+  if(editor)editor.value=ALGO_SKELETONS[id];
+  if(output){output.className='output-area';output.textContent='完成函数实现后点击「运行」测试。完成后可点击「显示参考答案」对比。';}
+  if(btn){btn.classList.remove('shown');btn.textContent='📝 显示参考答案';}
+  if(label)label.innerHTML='✏️ 你的实现';
+  if(flow)flow.style.display='none';
+  autoResize(id);
+}
+
+const ALGO_SKELETONS=[];
+const ALGO_ANSWERS=[];
+const ALGO_USER_CODES=[];
 
 // ── 存储原始代码 ──────────────────────────
 const CODES=[];
@@ -1429,7 +1524,28 @@ members = ["api", "cli", "core"]</pre>
 </div>
 </div>
 
-${(()=>{const id=18;CODES[id]=`use std::collections::HashMap;
+${(()=>{
+  const id=18;
+  ALGO_SKELETONS[id]=`use std::collections::HashMap;
+
+// TODO: 实现 two_sum 函数
+// 给定数组 nums 和目标值 target，返回和为 target 的两个元素索引
+// 提示：用 HashMap 存储「值 -> 索引」，一次遍历完成
+fn two_sum(nums: Vec<i32>, target: i32) -> Vec<usize> {
+    // 在这里实现...
+    vec![]
+}
+
+fn main() {
+    let nums = vec![2, 7, 11, 15];
+    let target = 9;
+    let result = two_sum(nums, target);
+    println!("结果: {:?}", result);
+
+    println!("\\n测试2: {:?}", two_sum(vec![3,2,4], 6));
+    println!("测试3: {:?}", two_sum(vec![3,3], 6));
+}`;
+  ALGO_ANSWERS[id]=`use std::collections::HashMap;
 
 fn two_sum(nums: Vec<i32>, target: i32) -> Vec<usize> {
     let mut map = HashMap::new();
@@ -1453,16 +1569,18 @@ fn main() {
         [2,7,11,15][result[1]],
         target);
 
-    // 更多测试
     println!("\\n测试2: {:?}", two_sum(vec![3,2,4], 6));
     println!("测试3: {:?}", two_sum(vec![3,3], 6));
-}`;return demo(id,'两数之和 — 解答',CODES[id],[
-  '<code>HashMap::new()</code>：创建哈希表存储「值 → 索引」',
+}`;
+  CODES[id]=ALGO_SKELETONS[id];
+  return algoDemo(id,'两数之和 — 动手实现',ALGO_SKELETONS[id],ALGO_ANSWERS[id],[
+  '<code>HashMap::new()</code>：创建哈希表存储「值 -> 索引」',
   '<code>nums.iter().enumerate()</code>：同时获取索引和值',
   '<code>target - num</code>：计算补数，检查是否已在 HashMap 中',
   '<code>map.get(&complement)</code>：O(1) 查找，总时间复杂度 O(n)',
   '<code>map.insert(num, i)</code>：边遍历边存，只需一次遍历'
-]);})()}
+  ]);
+})()}
 
 <div class="algo-card">
 <div class="algo-header">
@@ -1481,7 +1599,55 @@ fn main() {
 </div>
 </div>
 
-${(()=>{const id=19;CODES[id]=`use std::time::Instant;
+${(()=>{
+  const id=19;
+  ALGO_SKELETONS[id]=`use std::time::Instant;
+use std::collections::HashMap;
+
+// TODO: 实现三种斐波那契函数
+
+// ① 朴素递归 O(2^n)
+fn fib_recursive(n: u64) -> u64 {
+    // 在这里实现...
+    0
+}
+
+// ② 迭代 O(n)
+fn fib_iterative(n: u64) -> u64 {
+    // 在这里实现...
+    0
+}
+
+// ③ 记忆化递归 O(n)
+fn fib_memo(n: u64, memo: &mut HashMap<u64, u64>) -> u64 {
+    // 在这里实现...
+    0
+}
+
+fn main() {
+    let n = 30;
+    let t0 = Instant::now();
+    let r1 = fib_iterative(n);
+    let t1 = t0.elapsed();
+
+    let t2 = Instant::now();
+    let mut memo = HashMap::new();
+    let r2 = fib_memo(n, &mut memo);
+    let t3 = t2.elapsed();
+
+    let t4 = Instant::now();
+    let r3 = fib_recursive(n);
+    let t5 = t4.elapsed();
+
+    println!("fib({}) = {}", n, r1);
+    println!("\\n性能对比:");
+    println!("  迭代:     {:?}  -> {}", t1, r1);
+    println!("  记忆化:   {:?}  -> {}", t3, r2);
+    println!("  递归:     {:?}  -> {}", t5, r3);
+    println!("\\n递归比迭代慢 {} 倍", t5.as_nanos() / t1.as_nanos().max(1));
+}`;
+  ALGO_ANSWERS[id]=`use std::time::Instant;
+use std::collections::HashMap;
 
 // ① 朴素递归 O(2^n) — 慢
 fn fib_recursive(n: u64) -> u64 {
@@ -1503,7 +1669,6 @@ fn fib_iterative(n: u64) -> u64 {
 }
 
 // ③ 记忆化递归 O(n) — 用 HashMap 缓存
-use std::collections::HashMap;
 fn fib_memo(n: u64, memo: &mut HashMap<u64, u64>) -> u64 {
     if n <= 1 { return n; }
     if let Some(&v) = memo.get(&n) { return v; }
@@ -1514,37 +1679,36 @@ fn fib_memo(n: u64, memo: &mut HashMap<u64, u64>) -> u64 {
 
 fn main() {
     let n = 30;
-
-    // 迭代（最快）
     let t0 = Instant::now();
     let r1 = fib_iterative(n);
     let t1 = t0.elapsed();
 
-    // 记忆化
     let t2 = Instant::now();
     let mut memo = HashMap::new();
     let r2 = fib_memo(n, &mut memo);
     let t3 = t2.elapsed();
 
-    // 递归（最慢）
     let t4 = Instant::now();
     let r3 = fib_recursive(n);
     let t5 = t4.elapsed();
 
     println!("fib({}) = {}", n, r1);
-    println!("\\n📊 性能对比:");
-    println!("  迭代:     {:?}  → {}", t1, r1);
-    println!("  记忆化:   {:?}  → {}", t3, r2);
-    println!("  递归:     {:?}  → {}", t5, r3);
+    println!("\\n性能对比:");
+    println!("  迭代:     {:?}  -> {}", t1, r1);
+    println!("  记忆化:   {:?}  -> {}", t3, r2);
+    println!("  递归:     {:?}  -> {}", t5, r3);
     println!("\\n递归比迭代慢 {} 倍", t5.as_nanos() / t1.as_nanos().max(1));
-}`;return demo(id,'斐波那契 — 三种实现性能对比',CODES[id],[
+}`;
+  CODES[id]=ALGO_SKELETONS[id];
+  return algoDemo(id,'斐波那契 — 动手实现三种方法',ALGO_SKELETONS[id],ALGO_ANSWERS[id],[
   '<code>fib_recursive</code>：朴素递归，时间 O(2^n)，n=30 时约 100 万次调用',
   '<code>fib_iterative</code>：迭代用两个变量滚动，时间 O(n)，空间 O(1)，最快',
   '<code>fib_memo</code>：递归 + HashMap 缓存，时间 O(n)，空间 O(n)',
   '<code>Instant::now()</code>：高精度计时器，用于性能测量',
   '<code>HashMap::get(&n)</code>：记忆化核心——已计算过的值直接返回缓存',
   '对比结果：迭代 > 记忆化 >> 递归，n 越大差距越明显'
-]);})()}
+  ]);
+})()}
 
 <div class="tip">💡 <strong>Rust 算法优势</strong>：①迭代器零开销抽象 ②所有权保证无内存泄漏 ③<code>Instant</code> 高精度计时 ④模式匹配让代码更清晰 ⑤编译期类型检查消灭一类 bug。</div>
 `},
@@ -1554,6 +1718,12 @@ fn main() {
 function render(){
   const content=document.getElementById('content');
   content.innerHTML=CHAPTERS.map((ch,i)=>'<div class="chapter" id="ch-'+i+'">'+ch.html+'</div>').join('');
+  setTimeout(()=>{
+    document.querySelectorAll('.code-editor.auto-height').forEach(ed=>{
+      ed.style.height='auto';
+      ed.style.height=ed.scrollHeight+'px';
+    });
+  },50);
 }
 
 render();
