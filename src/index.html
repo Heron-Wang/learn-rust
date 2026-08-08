@@ -178,6 +178,7 @@ function toggleSidebar(){document.getElementById('sidebar').classList.toggle('op
 
 // ── 路由 ──────────────────────────────────
 let currentCh=0;
+let globalHeightMode='auto'; // 'auto' or 'scroll'
 function go(idx){
   currentCh=idx;
   document.querySelectorAll('.chapter').forEach(c=>c.classList.remove('active'));
@@ -189,6 +190,15 @@ function go(idx){
   document.getElementById('sidebar').classList.remove('open');
   window.scrollTo(0,0);
   document.title=CHAPTERS[idx].title+' · Learn Rust';
+  // Apply current global height mode to newly visible editors
+  setTimeout(()=>{
+    if(globalHeightMode==='auto'){
+      document.querySelectorAll('.chapter.active .code-editor.auto-height').forEach(ed=>{
+        ed.style.height='auto';
+        ed.style.height=ed.scrollHeight+'px';
+      });
+    }
+  },50);
 }
 function scrollToCh(idx){go(idx);}
 
@@ -228,7 +238,7 @@ function demo(id,title,code,flow){
     <div class="demo-header">
       <span class="title">🧪 ${esc(title)}</span>
       <div class="btns">
-        <button class="btn-height" id="btn-height-${id}" onclick="toggleHeight(${id})">📏 自动高度</button>
+        <button class="btn-height" id="btn-height-${id}" onclick="toggleHeight()">📏 自动高度</button>
         <button class="btn-reset" onclick="resetDemo(${id},CODES[${id}])">↺ 重置</button>
         <button class="btn-run" id="btn-${id}" onclick="runDemo(${id})">▶ 运行</button>
       </div>
@@ -239,22 +249,33 @@ function demo(id,title,code,flow){
   </div>`;
 }
 
-function toggleHeight(id){
-  const editor=document.getElementById('code-'+id);
-  const btn=document.getElementById('btn-height-'+id);
-  if(!editor||!btn)return;
-  if(editor.classList.contains('auto-height')){
-    editor.classList.remove('auto-height');
-    editor.classList.add('scroll-mode');
-    btn.textContent='📏 滚动模式';
-    btn.classList.add('active');
+function toggleHeight(){
+  if(globalHeightMode==='auto'){
+    globalHeightMode='scroll';
   }else{
-    editor.classList.remove('scroll-mode');
-    editor.classList.add('auto-height');
-    btn.textContent='📏 自动高度';
-    btn.classList.remove('active');
-    autoResize(id);
+    globalHeightMode='auto';
   }
+  applyHeightMode();
+}
+
+function applyHeightMode(){
+  const isAuto=globalHeightMode==='auto';
+  document.querySelectorAll('.code-editor').forEach(ed=>{
+    if(isAuto){
+      ed.classList.add('auto-height');
+      ed.classList.remove('scroll-mode');
+      ed.style.height='auto';
+      ed.style.height=ed.scrollHeight+'px';
+    }else{
+      ed.classList.remove('auto-height');
+      ed.classList.add('scroll-mode');
+      ed.style.height='';
+    }
+  });
+  document.querySelectorAll('.btn-height').forEach(btn=>{
+    btn.textContent=isAuto?'📏 自动高度':'📏 滚动模式';
+    if(isAuto){btn.classList.remove('active');}else{btn.classList.add('active');}
+  });
 }
 
 function autoResize(id){
@@ -270,7 +291,7 @@ function algoDemo(id,title,skeleton,answer,flow){
     <div class="demo-header">
       <span class="title">🧪 ${esc(title)}</span>
       <div class="btns">
-        <button class="btn-height" id="btn-height-${id}" onclick="toggleHeight(${id})">📏 自动高度</button>
+        <button class="btn-height" id="btn-height-${id}" onclick="toggleHeight()">📏 自动高度</button>
         <button class="btn-reset" onclick="resetAlgo(${id})">↺ 重置</button>
         <button class="btn-answer" id="btn-answer-${id}" onclick="toggleAnswer(${id})">📝 显示参考答案</button>
         <button class="btn-run" id="btn-${id}" onclick="runDemo(${id})">▶ 运行</button>
