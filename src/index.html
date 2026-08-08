@@ -697,7 +697,8 @@ ${(()=>{const id=11;CODES[id]=`fn main() {
     
     // sum, max, min
     let sum: i32 = (1..=100).sum();
-    let max = vec![3, 7, 2, 9, 4].iter().max();
+    let nums2 = vec![3, 7, 2, 9, 4];
+    let max = nums2.iter().max();
     println!("1到100的和: {}", sum);
     println!("最大值: {:?}", max);
     
