@@ -222,7 +222,7 @@ ${(()=>{const id=0;CODES[id]=`fn main() {
 ]);})()}
 
 <div class="tip">💡 <strong>宏 vs 函数</strong>：<code>println!</code> 是宏，因为它的参数数量和类型不固定（类似 C 的 printf 但类型安全）。宏在编译时展开，没有运行时开销。</div>
-`}},
+`},
 
 // ═══ 02. 变量与类型 ═══
 {title:'02. 变量与类型',html:`
@@ -294,7 +294,7 @@ ${(()=>{const id=2;CODES[id]=`fn main() {
 ]);})()}
 
 <div class="tip">💡 Rust 是<strong>强类型</strong>语言，编译器会在编译时检查所有类型匹配，类型不匹配会直接编译报错。</div>
-`}},
+`},
 
 // ═══ 03. 控制流 ═══
 {title:'03. 控制流',html:`
@@ -370,7 +370,7 @@ ${(()=>{const id=4;CODES[id]=`fn main() {
 ]);})()}
 
 <div class="warn">⚠️ Rust 没有 C 风格的 <code>for(i=0; i&lt;n; i++)</code>，所有循环都用 <code>for ... in ...</code> 迭代器模式。</div>
-`}},
+`},
 
 // ═══ 04. 函数 ═══
 {title:'04. 函数',html:`
@@ -415,7 +415,7 @@ fn compute(n: i32, f: impl Fn(i32) -> i32) -> i32 {
 ]);})()}
 
 <div class="tip">💡 <strong>语句 vs 表达式</strong>：语句执行操作无返回值（以分号结尾），表达式求值有返回值（不带分号）。<code>x + y</code> 是表达式，<code>x + y;</code> 是语句（返回 <code>()</code>）。</div>
-`}},
+`},
 
 // ═══ 05. 所有权 ═══
 {title:'05. 所有权',html:`
@@ -469,7 +469,7 @@ fn gives_ownership() -> String {
 ]);})()}
 
 <div class="warn">⚠️ 尝试取消注释 <code>println!("{}", s1)</code> 会导致编译错误：<code>error[E0382]: borrow of moved value: s1</code>。这正是所有权在编译期保护你的体现。</div>
-`}},
+`},
 
 // ═══ 06. 引用与借用 ═══
 {title:'06. 引用与借用',html:`
@@ -519,7 +519,7 @@ fn append_world(s: &mut String) {
 ]);})()}
 
 <div class="tip">💡 <strong>借用规则总结</strong>：①任意时刻，要么有<strong>一个</strong>可变引用，要么有<strong>多个</strong>不可变引用 ②引用必须始终有效（无悬垂引用）。</div>
-`}},
+`},
 
 // ═══ 07. 结构体与枚举 ═══
 {title:'07. 结构体与枚举',html:`
@@ -621,7 +621,7 @@ fn main() {
 ]);})()}
 
 <div class="tip">💡 <strong>Option 替代 null</strong>：Rust 没有 null。所有"可能为空"的值都用 <code>Option&lt;T&gt;</code> 包装，编译器强制你处理 None 的情况，消灭了空指针异常。</div>
-`}},
+`},
 
 // ═══ 08. 模式匹配 ═══
 {title:'08. 模式匹配',html:`
@@ -674,7 +674,7 @@ ${(()=>{const id=10;CODES[id]=`fn main() {
   '<code>Color { r: 255, g: 0, b: 0 }</code>：解构结构体，按字段名匹配',
   '<code>while let Some(top) = stack.pop()</code>：循环匹配，直到 pop 返回 None'
 ]);})()}
-`}},
+`},
 
 // ═══ 09. 集合与迭代器 ═══
 {title:'09. 集合与迭代器',html:`
@@ -732,7 +732,7 @@ ${(()=>{const id=11;CODES[id]=`fn main() {
   '<code>HashMap::new()</code>：创建哈希表（类似 Python dict）',
   '<code>scores.entry("Dave").or_insert(70)</code>：检查 key 是否存在，不存在才插入'
 ]);})()}
-`}},
+`},
 
 // ═══ 10. 错误处理 ═══
 {title:'10. 错误处理',html:`
@@ -794,7 +794,7 @@ fn main() {
 ]);})()}
 
 <div class="warn">⚠️ <code>unwrap()</code> 在生产代码中应谨慎使用。如果 Result 是 Err，它会触发 <code>panic!</code> 导致程序崩溃。优先用 <code>?</code> 或 <code>match</code>。</div>
-`}},
+`},
 
 // ═══ 11. 泛型与 Trait ═══
 {title:'11. 泛型与 Trait',html:`
@@ -878,7 +878,7 @@ fn find_largest<T: PartialOrd>(list: &[T]) -> &T {
   '<code>find_largest&lt;T: PartialOrd&gt;</code>：T 只需实现 PartialOrd（可比较），就能用于任何可比较类型',
   '<code>&list[1..]</code>：切片引用，从索引 1 到末尾'
 ]);})()}
-`}},
+`},
 
 // ═══ 12. 闭包 ═══
 {title:'12. 闭包',html:`
@@ -947,7 +947,7 @@ fn create_multiplier(factor: i32) -> impl Fn(i32) -> i32 {
 ]);})()}
 
 <div class="tip">💡 <strong>三种闭包 trait 层级</strong>：<code>FnOnce</code>（最少限制，消耗变量）→ <code>FnMut</code>（可变借用）→ <code>Fn</code>（最多限制，只读）。实现了 <code>Fn</code> 的也自动实现了 <code>FnMut</code> 和 <code>FnOnce</code>。</div>
-`}},
+`},
 ];
 
 // ── 渲染章节 ──────────────────────────────
