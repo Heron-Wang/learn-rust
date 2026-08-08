@@ -21,13 +21,44 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
-    let mut buf = [0u8; 65536];
-    let n = stream.read(&mut buf).unwrap_or(0);
-    if n == 0 { return; }
-    let raw = String::from_utf8_lossy(&buf[..n]);
-    let first_line = raw.lines().next().unwrap_or("");
+    let mut buf = vec![0u8; 65536];
+    let mut total = 0;
+    // 先读取至少 headers 部分
+    loop {
+        let n = stream.read(&mut buf[total..]).unwrap_or(0);
+        if n == 0 { break; }
+        total += n;
+        // 检查是否已读取完整的 headers
+        let data = &buf[..total];
+        if let Some(pos) = find_subseq(data, b"\r\n\r\n") {
+            // 检查是否有 Content-Length
+            let header_str = String::from_utf8_lossy(&data[..pos]);
+            let content_length = extract_content_length(&header_str);
+            let body_start = pos + 4;
+            let body_received = total - body_start;
+            if body_received >= content_length || content_length == 0 {
+                break;
+            }
+            // 需要继续读取 body
+            if total + content_length > buf.len() {
+                buf.resize(total + content_length, 0);
+            }
+        } else if total >= buf.len() {
+            buf.resize(buf.len() * 2, 0);
+        }
+    }
+
+    let raw_bytes = &buf[..total];
+    let header_end = find_subseq(raw_bytes, b"\r\n\r\n").unwrap_or(total);
+    let header_str = String::from_utf8_lossy(&raw_bytes[..header_end]).to_string();
+    let body_bytes = &raw_bytes[header_end + 4..total.min(raw_bytes.len())];
+    let body = String::from_utf8_lossy(body_bytes).to_string();
+
+    let first_line = header_str.lines().next().unwrap_or("");
     let parts: Vec<&str> = first_line.split_whitespace().collect();
-    if parts.len() < 2 { return; }
+    if parts.len() < 2 {
+        return;
+    }
     let method = parts[0];
     let path = parts[1].split('?').next().unwrap_or("/");
 
@@ -63,11 +94,8 @@ fn handle_connection(mut stream: TcpStream) {
     }
 
     if method == "POST" && path == "/api/run" {
-        // 解析 body
-        let body_start = raw.find("\r\n\r\n").unwrap_or(raw.len());
-        let body = &raw[body_start + 4..];
-        // 简单 JSON 解析提取 code 字段
-        let code = extract_json_string_field(body, "code");
+        // body 已在 handle_connection 中解析
+        let code = extract_json_string_field(&body, "code");
         if code.is_empty() {
             let resp = format!("HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\n{}\r\nContent-Length: 0\r\n\r\n", cors);
             let _ = stream.write_all(resp.as_bytes());
@@ -208,35 +236,67 @@ fn run_rust_code(code: &str) -> RunResult {
 }
 
 fn extract_json_string_field(json: &str, field: &str) -> String {
-    let pattern = format!("\"{}\":\"", field);
-    if let Some(start) = json.find(&pattern) {
-        let start = start + pattern.len();
-        let mut result = String::new();
-        let mut chars = json[start..].chars().peekable();
-        let mut escaped = false;
-        while let Some(c) = chars.next() {
-            if escaped {
-                match c {
-                    'n' => result.push('\n'),
-                    't' => result.push('\t'),
-                    'r' => result.push('\r'),
-                    '"' => result.push('"'),
-                    '\\' => result.push('\\'),
-                    '/' => result.push('/'),
-                    _ => { result.push('\\'); result.push(c); }
+    // 支持带空格和不带空格的 JSON 格式
+    // 匹配 "field":"value" 和 "field": "value"
+    let patterns = [
+        format!("\"{}\":\"", field),
+        format!("\"{}\": \"", field),
+    ];
+    for pattern in &patterns {
+        if let Some(start) = json.find(pattern.as_str()) {
+            let start = start + pattern.len();
+            let mut result = String::new();
+            let mut chars = json[start..].chars().peekable();
+            let mut escaped = false;
+            while let Some(c) = chars.next() {
+                if escaped {
+                    match c {
+                        'n' => result.push('\n'),
+                        't' => result.push('\t'),
+                        'r' => result.push('\r'),
+                        '"' => result.push('"'),
+                        '\\' => result.push('\\'),
+                        '/' => result.push('/'),
+                        _ => { result.push('\\'); result.push(c); }
+                    }
+                    escaped = false;
+                } else if c == '\\' {
+                    escaped = true;
+                } else if c == '"' {
+                    break;
+                } else {
+                    result.push(c);
                 }
-                escaped = false;
-            } else if c == '\\' {
-                escaped = true;
-            } else if c == '"' {
-                break;
-            } else {
-                result.push(c);
             }
+            return result;
         }
-        return result;
     }
     String::new()
+}
+
+/// 在字节数组中查找子序列
+fn find_subseq(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.len() > haystack.len() {
+        return None;
+    }
+    for i in 0..=haystack.len() - needle.len() {
+        if &haystack[i..i + needle.len()] == needle {
+            return Some(i);
+        }
+    }
+    None
+}
+
+/// 从 HTTP headers 中提取 Content-Length
+fn extract_content_length(headers: &str) -> usize {
+    for line in headers.lines() {
+        let lower = line.to_lowercase();
+        if lower.starts_with("content-length:") {
+            let val = line[line.find(':').unwrap() + 1..].trim();
+            return val.parse().unwrap_or(0);
+        }
+    }
+    0
 }
 
 fn json_escape(s: &str) -> String {
