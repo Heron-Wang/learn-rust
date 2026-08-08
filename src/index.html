@@ -79,6 +79,39 @@ footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:0.8rem;bord
   .demo-header .btns{width:100%}
   .btn-run{flex:1}
 }
+
+/* Quiz 样式 */
+.quiz{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:1.5rem 0;padding:1.2rem}
+.quiz-q{margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.quiz-q:last-child{border-bottom:none}
+.quiz-q .q-title{font-size:0.95rem;color:var(--text);margin-bottom:0.6rem;font-weight:600}
+.quiz-q .q-title .q-num{color:var(--cyan);margin-right:0.5rem}
+.quiz-opts{display:flex;flex-direction:column;gap:0.4rem}
+.quiz-opt{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:all .15s;font-size:0.9rem}
+.quiz-opt:hover{border-color:var(--cyan);background:rgba(0,245,212,0.05)}
+.quiz-opt input{accent-color:var(--cyan);cursor:pointer}
+.quiz-opt.correct{border-color:var(--green);background:rgba(92,232,160,0.08);color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(238,82,83,0.08);color:var(--red)}
+.quiz-result{margin-top:1rem;padding:0.8rem 1rem;border-radius:8px;text-align:center;font-size:0.95rem;font-weight:bold}
+.quiz-result.pass{background:rgba(92,232,160,0.1);border:1px solid var(--green);color:var(--green)}
+.quiz-result.fail{background:rgba(238,82,83,0.1);border:1px solid var(--red);color:var(--red)}
+.quiz-result:empty{display:none}
+.quiz-result:not(:empty){display:block;margin-top:1rem}
+.btn-check{padding:0.5rem 1.5rem;background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:0.88rem;margin-top:0.5rem;transition:transform .1s}
+.btn-check:hover{transform:scale(1.05)}
+/* 算法实战样式 */
+.algo-card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:1.5rem 0;overflow:hidden}
+.algo-header{padding:0.8rem 1rem;background:rgba(155,93,229,0.08);border-bottom:1px solid var(--border)}
+.algo-header .title{font-size:1rem;color:var(--purple);font-weight:bold}
+.algo-header .badge{display:inline-block;padding:0.15rem 0.6rem;border-radius:20px;font-size:0.72rem;margin-left:0.5rem}
+.algo-header .badge.easy{background:rgba(92,232,160,0.15);color:var(--green)}
+.algo-header .badge.medium{background:rgba(254,228,64,0.15);color:var(--yellow)}
+.algo-body{padding:1rem}
+.algo-desc{color:var(--muted);font-size:0.9rem;line-height:1.7;margin-bottom:0.8rem}
+.algo-io{background:rgba(0,0,0,0.2);border-radius:8px;padding:0.8rem;margin:0.8rem 0;font-size:0.85rem}
+.algo-io pre{font-family:'Fira Code',Consolas,monospace;color:var(--cyan);margin:0.3rem 0}
+.algo-io .label{color:var(--orange);font-size:0.8rem;font-weight:bold}
+
 </style>
 </head>
 <body>
@@ -89,6 +122,7 @@ footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:0.8rem;bord
 <a onclick="scrollToCh(0)">入门</a>
 <a onclick="scrollToCh(4)">核心</a>
 <a onclick="scrollToCh(8)">进阶</a>
+<a onclick="scrollToCh(16)">实战</a>
 </div>
 <button class="hamburger" onclick="toggleSidebar()">☰</button>
 </div>
@@ -111,6 +145,13 @@ footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:0.8rem;bord
 <a onclick="go(9)" data-ch="9">10. 错误处理</a>
 <a onclick="go(10)" data-ch="10">11. 泛型与 Trait</a>
 <a onclick="go(11)" data-ch="11">12. 闭包</a>
+<a onclick="go(12)" data-ch="12">13. 宏</a>
+<a onclick="go(13)" data-ch="13">14. 编译与工具链</a>
+<a onclick="go(14)" data-ch="14">15. 工程化与 Cargo</a>
+<a onclick="go(15)" data-ch="15">16. 常用库介绍</a>
+<h3>实战</h3>
+<a onclick="go(16)" data-ch="16">17. 选择题练习</a>
+<a onclick="go(17)" data-ch="17">18. 算法编程实战</a>
 </div>
 
 <div class="content" id="content">
@@ -190,6 +231,35 @@ function demo(id,title,code,flow){
 
 // ── 存储原始代码 ──────────────────────────
 const CODES=[];
+
+
+// ── Quiz 检查 ─────────────────────────────
+function checkQuiz(quizId, answers){
+  const quiz=document.getElementById(quizId);
+  if(!quiz)return;
+  let correct=0;
+  const total=Object.keys(answers).length;
+  for(const qKey in answers){
+    const qId=quizId+'-q'+qKey;
+    const opts=quiz.querySelectorAll('input[name="'+qId+'"]');
+    let selected=null;
+    opts.forEach(o=>{if(o.checked)selected=o.value;});
+    const optWraps=quiz.querySelectorAll('.quiz-q[data-q="'+qKey+'"] .quiz-opt');
+    optWraps.forEach(w=>{
+      w.classList.remove('correct','wrong');
+      const val=w.getAttribute('data-val');
+      if(val===answers[qKey]){w.classList.add('correct');}
+      else if(val===selected){w.classList.add('wrong');}
+    });
+    if(selected===answers[qKey])correct++;
+  }
+  const result=quiz.querySelector('.quiz-result');
+  if(result){
+    const pct=Math.round(correct/total*100);
+    result.className='quiz-result '+(pct>=60?'pass':'fail');
+    result.textContent='得分: '+correct+'/'+total+' ('+pct+'%) — '+(pct>=60?'🎉 通过！':'继续加油！');
+  }
+}
 
 // ── 章节内容 ──────────────────────────────
 const CHAPTERS=[
@@ -948,7 +1018,536 @@ fn create_multiplier(factor: i32) -> impl Fn(i32) -> i32 {
 
 <div class="tip">💡 <strong>三种闭包 trait 层级</strong>：<code>FnOnce</code>（最少限制，消耗变量）→ <code>FnMut</code>（可变借用）→ <code>Fn</code>（最多限制，只读）。实现了 <code>Fn</code> 的也自动实现了 <code>FnMut</code> 和 <code>FnOnce</code>。</div>
 `},
-];
+
+// ═══ 13. 宏 ═══
+{title:'13. 宏',html:`
+<h1>13. 宏</h1>
+<p class="lead">Rust 宏在编译时展开，分为<strong>声明宏</strong>（macro_rules!）和<strong>过程宏</strong>（derive/attribute/function-like）。宏不是函数——它能生成代码，实现函数做不到的事情。</p>
+
+<h2>声明宏 macro_rules!</h2>
+<p>声明宏用模式匹配来生成代码。你已经在用 <code class="inline">println!</code> 和 <code class="inline">vec!</code>，它们都是声明宏。</p>
+
+${(()=>{const id=15;CODES[id]=`fn main() {
+    // vec! 宏展开后是什么？
+    let v = vec![1, 2, 3];
+    println!("{:?}", v);
+
+    // 自定义声明宏
+    macro_rules! say {
+        ($msg:expr) => { println!("📢 {}", $msg); };
+        ($name:expr, $msg:expr) => { println!("{} 说: {}", $name, $msg); };
+    }
+    say!("Hello");
+    say!("Alice", "Rust 很棒");
+
+    // 重复模式
+    macro_rules! sum {
+        ($($x:expr),*) => {{
+            let mut total = 0;
+            $( total += $x; )*
+            total
+        }};
+    }
+    println!("1+2+3+4 = {}", sum!(1, 2, 3, 4));
+}`;return demo(id,'声明宏',CODES[id],[
+  '<code>macro_rules!</code>：声明宏的关键字，后跟宏名和模式',
+  '<code>$msg:expr</code>：片段类型，<code>expr</code> 表示表达式，<code>ident</code> 表示标识符，<code>ty</code> 表示类型',
+  '<code>$( ... ),*</code>：重复模式，<code>*</code> 表示零次或多次，<code>+</code> 表示一次或多次',
+  '<code>$($x:expr),*</code>：匹配逗号分隔的表达式列表',
+  '<code>$( total += $x; )*</code>：对每个匹配的 <code>$x</code> 展开代码',
+  '声明宏是<strong>文本替换 + 模式匹配</strong>，不是函数调用'
+]);})()}
+
+<h2>常用内置宏</h2>
+<table>
+<tr><th>宏</th><th>用途</th><th>示例</th></tr>
+<tr><td><code>println!</code></td><td>格式化输出到 stdout</td><td><code>println!("x={}", x)</code></td></tr>
+<tr><td><code>format!</code></td><td>格式化为 String</td><td><code>let s = format!("x={}", x)</code></td></tr>
+<tr><td><code>vec!</code></td><td>创建 Vec</td><td><code>vec![1, 2, 3]</code></td></tr>
+<tr><td><code>assert!</code></td><td>断言为真</td><td><code>assert!(x > 0)</code></td></tr>
+<tr><td><code>assert_eq!</code></td><td>断言相等</td><td><code>assert_eq!(a, b)</code></td></tr>
+<tr><td><code>dbg!</code></td><td>调试输出（返回原值）</td><td><code>let x = dbg!(compute());</code></td></tr>
+<tr><td><code>todo!()</code></td><td>未实现占位</td><td><code>fn f() { todo!() }</code></td></tr>
+<tr><td><code>cfg!</code></td><td>条件编译检查</td><td><code>if cfg!(target_os = "linux")</code></td></tr>
+</table>
+
+<h2>过程宏</h2>
+<p>过程宏直接操作 AST（抽象语法树），更强大但更复杂。三种类型：</p>
+<ul>
+<li><strong>derive 宏</strong>：<code>#[derive(Debug, Clone, Serialize)]</code>，自动实现 trait</li>
+<li><strong>attribute 宏</strong>：<code>#[my_attr]</code>，修饰函数/结构体</li>
+<li><strong>function-like 宏</strong>：<code>my_macro!(input)</code>，自定义语法解析</li>
+</ul>
+
+<div class="tip">💡 <strong>宏 vs 函数</strong>：宏在编译时展开，可以接受可变参数、生成代码、实现 trait；函数在运行时调用，有固定签名。优先用函数，需要代码生成时才用宏。</div>
+`},
+
+// ═══ 14. 编译与工具链 ═══
+{title:'14. 编译与工具链',html:`
+<h1>14. 编译与工具链</h1>
+<p class="lead">Rust 编译器 <code class="inline">rustc</code> 负责将源码编译为机器码。理解编译流程和工具链，能帮你排查问题、优化性能。</p>
+
+<h2>编译流程</h2>
+<p>Rust 的编译分为以下几个阶段：</p>
+<ol>
+<li><strong>词法分析（Lexing）</strong>：将源码字符串分解为 Token 流</li>
+<li><strong>语法分析（Parsing）</strong>：将 Token 流构建为 AST（抽象语法树）</li>
+<li><strong>名称解析</strong>：确定每个标识符引用的是什么（变量、函数、类型等）</li>
+<li><strong>类型检查（Borrow Checking）</strong>：检查所有权、借用、生命周期规则，这是 Rust 独有步骤</li>
+<li><strong>MIR 生成</strong>：将 AST 转为 MIR（Mid-level IR），进行优化和借用检查</li>
+<li><strong>LLVM IR 生成</strong>：MIR 转为 LLVM IR，交给 LLVM 优化和代码生成</li>
+<li><strong>链接</strong>：将目标文件链接为最终可执行文件</li>
+</ol>
+
+<div class="tip">💡 <strong>MIR</strong>（Mid-level IR）是 Rust 编译器的核心中间表示。借用检查在 MIR 上进行，比在 AST 上更精确，这是 Rust 借用检查器从早期版本大幅改进的关键。</div>
+
+<h2>编译模式</h2>
+<table>
+<tr><th>模式</th><th>命令</th><th>优化</th><th>编译速度</th><th>适用场景</th></tr>
+<tr><td>Debug</td><td><code>cargo build</code></td><td>无</td><td>快</td><td>开发调试</td></tr>
+<tr><td>Release</td><td><code>cargo build --release</code></td><td>O3</td><td>慢</td><td>生产部署/性能测试</td></tr>
+</table>
+
+<h2>常用工具</h2>
+<table>
+<tr><th>工具</th><th>安装</th><th>用途</th></tr>
+<tr><td><code>rustc</code></td><td>随 rustup 安装</td><td>Rust 编译器</td></tr>
+<tr><td><code>cargo</code></td><td>随 rustup 安装</td><td>包管理 + 构建工具</td></tr>
+<tr><td><code>rustup</code></td><td>独立安装</td><td>Rust 版本管理器</td></tr>
+<tr><td><code>rustfmt</code></td><td><code>rustup component add rustfmt</code></td><td>代码格式化</td></tr>
+<tr><td><code>clippy</code></td><td><code>rustup component add clippy</code></td><td>Lint 检查（代码风格+常见错误）</td></tr>
+<tr><td><code>rust-analyzer</code></td><td>IDE 插件安装</td><td>语言服务器（代码补全/跳转/类型提示）</td></tr>
+</table>
+
+${(()=>{const id=16;CODES[id]=`fn main() {
+    println!("Hello from Rust!");
+    let x = 42;
+    let y = &x;
+    println!("x={}, y={}", x, y);
+}`;return demo(id,'编译并查看输出',CODES[id],[
+  '点击运行：后端会调用 <code>rustc -O</code> 编译这段代码',
+  '编译流程：源码 → Token → AST → MIR（借用检查）→ LLVM IR → 机器码',
+  '如果所有权/借用规则不满足，在 MIR 阶段就会报编译错误',
+  '<code>-O</code> 启用 LLVM 优化（等价 Release 模式）'
+]);})()}
+
+<div class="tip">💡 <strong>rustup</strong> 管理 Rust 工具链版本。<code>rustup show</code> 查看当前版本，<code>rustup update</code> 更新到最新版，<code>rustup toolchain install nightly</code> 安装 nightly 工具链。</div>
+`},
+
+// ═══ 15. 工程化与 Cargo ═══
+{title:'15. 工程化与 Cargo',html:`
+<h1>15. 工程化与 Cargo</h1>
+<p class="lead">Cargo 是 Rust 的官方构建工具和包管理器。它处理依赖管理、编译、测试、文档生成、发布——相当于 Rust 世界的 npm + make + pip。</p>
+
+<h2>Cargo 常用命令</h2>
+<table>
+<tr><th>命令</th><th>用途</th></tr>
+<tr><td><code>cargo new my_project</code></td><td>创建新项目</td></tr>
+<tr><td><code>cargo build</code></td><td>编译（Debug 模式）</td></tr>
+<tr><td><code>cargo build --release</code></td><td>编译（Release 优化）</td></tr>
+<tr><td><code>cargo run</code></td><td>编译并运行</td></tr>
+<tr><td><code>cargo test</code></td><td>运行测试</td></tr>
+<tr><td><code>cargo check</code></td><td>仅类型检查（不生成二进制，比 build 快）</td></tr>
+<tr><td><code>cargo fmt</code></td><td>格式化代码</td></tr>
+<tr><td><code>cargo clippy</code></td><td>Lint 检查</td></tr>
+<tr><td><code>cargo doc --open</code></td><td>生成文档并打开</td></tr>
+<tr><td><code>cargo add serde</code></td><td>添加依赖</td></tr>
+<tr><td><code>cargo update</code></td><td>更新依赖版本</td></tr>
+</table>
+
+<h2>Cargo.toml 结构</h2>
+<p><code>Cargo.toml</code> 是项目的配置文件，使用 TOML 格式：</p>
+<pre style="background:var(--code-bg);color:var(--text);padding:1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto;line-height:1.6">[package]
+name = "my_app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+reqwest = "0.11"
+
+[dev-dependencies]
+proptest = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true</pre>
+
+<h2>项目结构</h2>
+<pre style="background:var(--code-bg);color:var(--text);padding:1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto;line-height:1.6">my_project/
+├── Cargo.toml          # 项目配置
+├── Cargo.lock          # 依赖版本锁定
+├── src/
+│   ├── main.rs         # 可执行入口
+│   ├── lib.rs          # 库入口
+│   └── utils.rs        # 模块
+├── tests/
+│   └── integration.rs  # 集成测试
+├── benches/
+│   └── my_bench.rs     # 性能基准测试
+└── examples/
+    └── demo.rs         # 示例代码</pre>
+
+<h2>模块系统</h2>
+<p>Rust 的模块系统用 <code class="inline">mod</code> 声明，用 <code class="inline">pub</code> 控制可见性：</p>
+
+${(()=>{const id=17;CODES[id]=`mod math {
+    pub fn add(a: i32, b: i32) -> i32 { a + b }
+    fn internal() {}  // 私有，外部不可见
+
+    pub mod advanced {
+        pub fn factorial(n: u64) -> u64 {
+            if n <= 1 { 1 } else { n * super::add(n as i32 - 1, 0) as u64 }
+        }
+    }
+}
+
+// 使用 use 简化路径
+use math::add;
+use math::advanced::factorial;
+
+fn main() {
+    println!("1 + 2 = {}", add(1, 2));
+    println!("5! = {}", factorial(5));
+    // math::internal();  // ❌ 私有函数不可访问
+}`;return demo(id,'模块与可见性',CODES[id],[
+  '<code>mod math { ... }</code>：定义模块',
+  '<code>pub fn</code>：公开函数，外部可访问',
+  '<code>fn internal()</code>：默认私有，仅模块内可访问',
+  '<code>pub mod advanced</code>：公开子模块',
+  '<code>super::</code>：引用父模块',
+  '<code>use</code>：导入路径，简化调用'
+]);})()}
+
+<h2>Workspace（多 crate 工程）</h2>
+<p>大型项目可以用 Workspace 管理多个 crate：</p>
+<pre style="background:var(--code-bg);color:var(--text);padding:1rem;border-radius:8px;font-size:0.85rem;overflow-x:auto;line-height:1.6"># 根目录 Cargo.toml
+[workspace]
+members = ["api", "cli", "core"]</pre>
+
+<div class="tip">💡 <strong>cargo check</strong> 是开发中最常用的命令——它只做类型检查不生成代码，比 <code>cargo build</code> 快很多，适合频繁检查代码是否有编译错误。</div>
+`},
+
+// ═══ 16. 常用库介绍 ═══
+{title:'16. 常用库介绍',html:`
+<h1>16. 常用库介绍</h1>
+<p class="lead">Rust 生态有大量高质量 crate。以下是最常用的库，按类别整理。</p>
+
+<h2>序列化</h2>
+<table>
+<tr><th>Crate</th><th>说明</th><th>示例</th></tr>
+<tr><td><code>serde</code></td><td>序列化/反序列化框架（事实标准）</td><td><code>#[derive(Serialize, Deserialize)]</code></td></tr>
+<tr><td><code>serde_json</code></td><td>JSON 序列化</td><td><code>serde_json::to_string(&v)</code></td></tr>
+<tr><td><code>toml</code></td><td>TOML 解析</td><td>配置文件读取</td></tr>
+</table>
+
+<h2>异步运行时</h2>
+<table>
+<tr><th>Crate</th><th>说明</th><th>特点</th></tr>
+<tr><td><code>tokio</code></td><td>最主流的异步运行时</td><td>网络/文件/定时器/任务调度</td></tr>
+<tr><td><code>async-std</code></td><td>替代运行时</td><td>API 类似 std</td></tr>
+<tr><td><code>futures</code></td><td>异步工具库</td><td>Stream/Sink/组合子</td></tr>
+</table>
+
+<h2>Web 框架</h2>
+<table>
+<tr><th>Crate</th><th>说明</th></tr>
+<tr><td><code>axum</code></td><td>Tokio 团队的 Web 框架（推荐）</td></tr>
+<tr><td><code>actix-web</code></td><td>高性能 Web 框架</td></tr>
+<tr><td><code>rocket</code></td><td>易用的 Web 框架</td></tr>
+<tr><td><code>reqwest</code></td><td>HTTP 客户端</td></tr>
+</table>
+
+<h2>数据处理</h2>
+<table>
+<tr><th>Crate</th><th>说明</th></tr>
+<tr><td><code>tokio-postgres</code></td><td>PostgreSQL 异步驱动</td></tr>
+<tr><td><code>sqlx</code></td><td>编译期 SQL 检查的异步数据库工具</td></tr>
+<tr><td><code>diesel</code></td><td>ORM（编译期类型安全）</td></tr>
+<tr><td><code>redis</code></td><td>Redis 客户端</td></tr>
+</table>
+
+<h2>工具类</h2>
+<table>
+<tr><th>Crate</th><th>说明</th></tr>
+<tr><td><code>clap</code></td><td>命令行参数解析（derive 模式很优雅）</td></tr>
+<tr><td><code>log</code> + <code>env_logger</code></td><td>日志门面 + 实现</td></tr>
+<tr><td><code>tracing</code></td><td>结构化日志 + 分布式追踪</td></tr>
+<tr><td><code>anyhow</code></td><td>错误处理简化（应用层）</td></tr>
+<tr><td><code>thiserror</code></td><td>自定义错误类型（库层）</td></tr>
+<tr><td><code>rand</code></td><td>随机数生成</td></tr>
+<tr><td><code>chrono</code></td><td>日期时间处理</td></tr>
+<tr><td><code>regex</code></td><td>正则表达式</td></tr>
+<tr><td><code>rayon</code></td><td>数据并行（par_iter()）</td></tr>
+</table>
+
+<h2>如何找 crate</h2>
+<ul>
+<li><strong>crates.io</strong>：官方 crate 仓库，搜索 + 下载量 + 版本</li>
+<li><strong>lib.rs</strong>：第三方精选目录，质量标注</li>
+<li><strong>Cargo.lock</strong>：查看项目实际依赖版本</li>
+<li><strong>cargo tree</strong>：查看依赖树</li>
+</ul>
+
+<div class="tip">💡 选 crate 时看：①下载量（反映成熟度）②最近更新时间 ③GitHub stars ④文档质量 ⑤是否有 <code>#![forbid(unsafe_code)]</code>。优先选 Tokio 生态的库，兼容性最好。</div>
+`},
+
+// ═══ 17. 选择题练习 ═══
+{title:'17. 选择题练习',html:`
+<h1>17. 选择题练习</h1>
+<p class="lead">10 道选择题，涵盖从基础语法到高级特性。答对 6 题以上为通过。</p>
+
+<div class="quiz" id="quiz1">
+<div class="quiz-q" data-q="1">
+<div class="q-title"><span class="q-num">1.</span>以下哪个关键字用于声明可变变量？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q1" value="A">A. var</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q1" value="B">B. let mut</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q1" value="C">C. mutable</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q1" value="D">D. let</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="2">
+<div class="q-title"><span class="q-num">2.</span>Rust 中 <code class="inline">String</code> 和 <code class="inline">&str</code> 的主要区别是？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q2" value="A">A. 没有区别，是别名</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q2" value="B">B. String 拥有所有权，&str 是引用</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q2" value="C">C. String 只能用于常量，&str 用于变量</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q2" value="D">D. &str 可以修改，String 不能</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="3">
+<div class="q-title"><span class="q-num">3.</span>以下代码的输出是什么？<br><code class="inline">let s1 = String::from("hi"); let s2 = s1; println!("{}", s1);</code></div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q3" value="A">A. 打印 "hi"</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q3" value="B">B. 打印空字符串</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q3" value="C">C. 编译错误：borrow of moved value</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q3" value="D">D. 运行时 panic</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="4">
+<div class="q-title"><span class="q-num">4.</span>Rust 的借用规则中，以下哪种情况是<strong>允许</strong>的？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q4" value="A">A. 同时有 1 个可变引用和 1 个不可变引用</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q4" value="B">B. 同时有 2 个可变引用</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q4" value="C">C. 同时有多个不可变引用</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q4" value="D">D. 同时有 1 个可变引用和多个不可变引用</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="5">
+<div class="q-title"><span class="q-num">5.</span><code class="inline">Option&lt;T&gt;</code> 类型的作用是？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q5" value="A">A. 表示可选的配置项</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q5" value="B">B. 替代 null，强制处理可能缺失的值</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q5" value="C">C. 优化编译器性能</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q5" value="D">D. 表示异步操作的结果</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="6">
+<div class="q-title"><span class="q-num">6.</span>以下哪个不是 Rust 的闭包 trait？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q6" value="A">A. Fn</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q6" value="B">B. FnMut</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q6" value="C">C. FnOnce</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q6" value="D">D. FnMove</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="7">
+<div class="q-title"><span class="q-num">7.</span><code class="inline">Result&lt;T, E&gt;</code> 的 <code class="inline">?</code> 操作符的作用是？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q7" value="A">A. 解引用指针</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q7" value="B">B. 如果是 Err 则提前返回错误，否则解包 Ok 值</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q7" value="C">C. 检查类型是否匹配</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q7" value="D">D. 发出编译器警告</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="8">
+<div class="q-title"><span class="q-num">8.</span>Rust 的泛型是<strong>静态分发</strong>的，这意味着？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q8" value="A">A. 运行时确定类型，有动态分发开销</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q8" value="B">B. 编译时为每个具体类型生成一份代码，零运行时开销</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q8" value="C">C. 所有类型共用同一份代码</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q8" value="D">D. 需要手动实现 vtable</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="9">
+<div class="q-title"><span class="q-num">9.</span>以下哪种方式可以在编译时检查 SQL 语句的正确性？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q9" value="A">A. diesel ORM</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q9" value="B">B. sqlx 库</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q9" value="C">C. rusqlite</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q9" value="D">D. 手写 SQL 字符串</label>
+</div>
+</div>
+
+<div class="quiz-q" data-q="10">
+<div class="q-title"><span class="q-num">10.</span>Rust 中 <code class="inline">move</code> 闭包的关键作用是？</div>
+<div class="quiz-opts">
+<label class="quiz-opt" data-val="A"><input type="radio" name="quiz1-q10" value="A">A. 移动文件</label>
+<label class="quiz-opt" data-val="B"><input type="radio" name="quiz1-q10" value="B">B. 强制将捕获变量的所有权转移进闭包，常用于线程</label>
+<label class="quiz-opt" data-val="C"><input type="radio" name="quiz1-q10" value="C">C. 加快闭包执行速度</label>
+<label class="quiz-opt" data-val="D"><input type="radio" name="quiz1-q10" value="D">D. 将闭包转换为函数指针</label>
+</div>
+</div>
+
+<button class="btn-check" onclick="checkQuiz('quiz1',{1:'B',2:'B',3:'C',4:'C',5:'B',6:'D',7:'B',8:'B',9:'B',10:'B'})">✓ 提交答案</button>
+<div class="quiz-result"></div>
+</div>
+
+<div class="tip">💡 提交后会高亮正确答案（绿色）和错误选择（红色）。60% 以上为通过。</div>
+`},
+
+// ═══ 18. 算法编程实战 ═══
+{title:'18. 算法编程实战',html:`
+<h1>18. 算法编程实战</h1>
+<p class="lead">两道经典算法题，用 Rust 实现。点击「运行」查看结果，可自由修改代码。</p>
+
+<div class="algo-card">
+<div class="algo-header">
+<span class="title">两数之和</span>
+<span class="badge easy">简单</span>
+</div>
+<div class="algo-body">
+<div class="algo-desc">给定一个整数数组 <code class="inline">nums</code> 和目标值 <code class="inline">target</code>，找出数组中和为 <code class="inline">target</code> 的两个整数的位置。假设每个输入只有一组答案。</div>
+<div class="algo-io">
+<div class="label">输入</div>
+<pre>nums = [2, 7, 11, 15], target = 9</pre>
+<div class="label">输出</div>
+<pre>[0, 1]  // 2 + 7 = 9</pre>
+</div>
+<p><strong>提示</strong>：用 HashMap 存储「值 → 索引」映射，一次遍历即可完成。时间复杂度 O(n)。</p>
+</div>
+</div>
+
+${(()=>{const id=18;CODES[id]=`use std::collections::HashMap;
+
+fn two_sum(nums: Vec<i32>, target: i32) -> Vec<usize> {
+    let mut map = HashMap::new();
+    for (i, &num) in nums.iter().enumerate() {
+        let complement = target - num;
+        if let Some(&j) = map.get(&complement) {
+            return vec![j, i];
+        }
+        map.insert(num, i);
+    }
+    vec![]
+}
+
+fn main() {
+    let nums = vec![2, 7, 11, 15];
+    let target = 9;
+    let result = two_sum(nums, target);
+    println!("结果: {:?}", result);
+    println!("验证: {} + {} = {}",
+        [2,7,11,15][result[0]],
+        [2,7,11,15][result[1]],
+        target);
+
+    // 更多测试
+    println!("\\n测试2: {:?}", two_sum(vec![3,2,4], 6));
+    println!("测试3: {:?}", two_sum(vec![3,3], 6));
+}`;return demo(id,'两数之和 — 解答',CODES[id],[
+  '<code>HashMap::new()</code>：创建哈希表存储「值 → 索引」',
+  '<code>nums.iter().enumerate()</code>：同时获取索引和值',
+  '<code>target - num</code>：计算补数，检查是否已在 HashMap 中',
+  '<code>map.get(&complement)</code>：O(1) 查找，总时间复杂度 O(n)',
+  '<code>map.insert(num, i)</code>：边遍历边存，只需一次遍历'
+]);})()}
+
+<div class="algo-card">
+<div class="algo-header">
+<span class="title">斐波那契数列（多种实现）</span>
+<span class="badge medium">中等</span>
+</div>
+<div class="algo-body">
+<div class="algo-desc">计算斐波那契数列第 n 项。要求：①递归实现 ②迭代实现 ③记忆化递归实现，对比三种方法的性能差异。</div>
+<div class="algo-io">
+<div class="label">输入</div>
+<pre>n = 30</pre>
+<div class="label">输出</div>
+<pre>fib(30) = 832040</pre>
+</div>
+<p><strong>提示</strong>：递归 O(2^n)，迭代 O(n)，记忆化 O(n)。大 n 时递归会非常慢。</p>
+</div>
+</div>
+
+${(()=>{const id=19;CODES[id]=`use std::time::Instant;
+
+// ① 朴素递归 O(2^n) — 慢
+fn fib_recursive(n: u64) -> u64 {
+    if n <= 1 { return n; }
+    fib_recursive(n - 1) + fib_recursive(n - 2)
+}
+
+// ② 迭代 O(n) — 快
+fn fib_iterative(n: u64) -> u64 {
+    if n <= 1 { return n; }
+    let mut a = 0u64;
+    let mut b = 1u64;
+    for _ in 2..=n {
+        let temp = a + b;
+        a = b;
+        b = temp;
+    }
+    b
+}
+
+// ③ 记忆化递归 O(n) — 用 HashMap 缓存
+use std::collections::HashMap;
+fn fib_memo(n: u64, memo: &mut HashMap<u64, u64>) -> u64 {
+    if n <= 1 { return n; }
+    if let Some(&v) = memo.get(&n) { return v; }
+    let result = fib_memo(n - 1, memo) + fib_memo(n - 2, memo);
+    memo.insert(n, result);
+    result
+}
+
+fn main() {
+    let n = 30;
+
+    // 迭代（最快）
+    let t0 = Instant::now();
+    let r1 = fib_iterative(n);
+    let t1 = t0.elapsed();
+
+    // 记忆化
+    let t2 = Instant::now();
+    let mut memo = HashMap::new();
+    let r2 = fib_memo(n, &mut memo);
+    let t3 = t2.elapsed();
+
+    // 递归（最慢）
+    let t4 = Instant::now();
+    let r3 = fib_recursive(n);
+    let t5 = t4.elapsed();
+
+    println!("fib({}) = {}", n, r1);
+    println!("\\n📊 性能对比:");
+    println!("  迭代:     {:?}  → {}", t1, r1);
+    println!("  记忆化:   {:?}  → {}", t3, r2);
+    println!("  递归:     {:?}  → {}", t5, r3);
+    println!("\\n递归比迭代慢 {} 倍", t5.as_nanos() / t1.as_nanos().max(1));
+}`;return demo(id,'斐波那契 — 三种实现性能对比',CODES[id],[
+  '<code>fib_recursive</code>：朴素递归，时间 O(2^n)，n=30 时约 100 万次调用',
+  '<code>fib_iterative</code>：迭代用两个变量滚动，时间 O(n)，空间 O(1)，最快',
+  '<code>fib_memo</code>：递归 + HashMap 缓存，时间 O(n)，空间 O(n)',
+  '<code>Instant::now()</code>：高精度计时器，用于性能测量',
+  '<code>HashMap::get(&n)</code>：记忆化核心——已计算过的值直接返回缓存',
+  '对比结果：迭代 > 记忆化 >> 递归，n 越大差距越明显'
+]);})()}
+
+<div class="tip">💡 <strong>Rust 算法优势</strong>：①迭代器零开销抽象 ②所有权保证无内存泄漏 ③<code>Instant</code> 高精度计时 ④模式匹配让代码更清晰 ⑤编译期类型检查消灭一类 bug。</div>
+`},
 
 // ── 渲染章节 ──────────────────────────────
 function render(){
